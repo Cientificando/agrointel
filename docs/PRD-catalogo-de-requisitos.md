@@ -71,6 +71,7 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | --- | --- | --- | --- |
 | PRD-06.1 | Registo de preço por produto, mercado, data e fonte | M | Preço sem fonte recusado |
 | PRD-06.2 | Resumo por produto e província (mín., mediana, máx., últimos 30 dias) | M | Mediana correta para conjunto de teste |
+| PRD-06.3 | Cada proposta aceite gera um preço observado de fonte `transaction`, em Kz/kg quando a unidade o permite (kg, t, saco de 50 kg); fica atrás da flag `orders_full` (ADR-011) | F | Unidades sem conversão para kg (caixa, litro, unidade) não geram preço; o mesmo evento não gera dois preços |
 
 ## PRD-07 · Marketplace
 

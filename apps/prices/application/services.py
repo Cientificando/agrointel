@@ -17,3 +17,28 @@ def summary(*, crop_id, province_id=None, unit: str = "kg", days: int = 30) -> r
     if province_id:
         qs = qs.filter(province_id=province_id)
     return rules.summarize(list(qs.values_list("price_kz", flat=True)))
+
+
+def record_transaction_price(event) -> PricePoint | None:
+    """PRD-06.3: preço observado a partir de uma proposta aceite (flag `orders_full`, ADR-011)."""
+    from decimal import Decimal
+
+    from apps.core.application.flags import is_enabled
+    from apps.core.domain import flags
+
+    if not is_enabled(flags.ORDERS_FULL) or not event.crop_id:
+        return None
+    per_kg = rules.price_per_kg(Decimal(event.unit_price_kz), event.unit)
+    note = f"Encomenda {event.order_id}"
+    if per_kg is None or PricePoint.objects.filter(source="transaction", source_note=note).exists():
+        return None
+    return PricePoint.objects.create(
+        crop_id=int(event.crop_id),
+        province_id=int(event.province_id),
+        market="AgroIntel (encomenda)",
+        price_kz=per_kg,
+        unit="kg",
+        observed_on=timezone.localdate(),
+        source="transaction",
+        source_note=note,
+    )

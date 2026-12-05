@@ -17,7 +17,7 @@ from apps.core.domain.events import DomainEvent
 
 logger = logging.getLogger(__name__)
 
-Handler = Callable[[Any], None]
+Handler = Callable[[Any], object]  # o valor devolvido é ignorado
 _subscribers: dict[type[DomainEvent], list[Handler]] = defaultdict(list)
 
 
