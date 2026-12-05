@@ -1,0 +1,80 @@
+from django.conf import settings
+from django.db import models
+
+from apps.core.infrastructure.django.models import TimeStampedModel, TrackedModel
+from apps.marketplace.domain.enums import ListingKind, ListingStatus, OfferStatus, OrderStatus, Unit
+
+
+class Listing(TrackedModel):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="listings")
+    kind = models.CharField("tipo", max_length=16, choices=ListingKind.choices())
+    status = models.CharField(
+        "estado", max_length=16, choices=ListingStatus.choices(), default=ListingStatus.ACTIVE.value
+    )
+    title = models.CharField("título", max_length=140)
+    description = models.TextField("descrição", blank=True)
+    crop = models.ForeignKey("farms.Crop", on_delete=models.SET_NULL, null=True, blank=True)
+    quantity = models.DecimalField("quantidade", max_digits=12, decimal_places=2)
+    unit = models.CharField("unidade", max_length=8, choices=Unit.choices(), default=Unit.KG.value)
+    price_kz = models.DecimalField("preço por unidade (Kz)", max_digits=14, decimal_places=2, null=True, blank=True)
+    province = models.ForeignKey("geo.Province", on_delete=models.PROTECT, verbose_name="província")
+    available_from = models.DateField("disponível a partir de", null=True, blank=True)
+    harvest = models.ForeignKey(
+        "seasons.Harvest", on_delete=models.SET_NULL, null=True, blank=True, related_name="listings"
+    )
+    photo = models.ImageField("fotografia", upload_to="listings/%Y/%m/", null=True, blank=True)
+
+    class Meta(TrackedModel.Meta):
+        verbose_name = "anúncio"
+        indexes = [models.Index(fields=["kind", "status", "province"])]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(kind__in=ListingKind.values()), name="listing_kind_valid"),
+            models.CheckConstraint(condition=models.Q(status__in=ListingStatus.values()), name="listing_status_valid"),
+            models.CheckConstraint(condition=models.Q(unit__in=Unit.values()), name="listing_unit_valid"),
+            models.CheckConstraint(condition=models.Q(quantity__gte=0), name="listing_qty_non_negative"),
+            models.CheckConstraint(
+                condition=models.Q(price_kz__isnull=True) | models.Q(price_kz__gte=0), name="listing_price_non_negative"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class Offer(TimeStampedModel):
+    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name="offers")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="offers")
+    quantity = models.DecimalField("quantidade", max_digits=12, decimal_places=2)
+    price_kz = models.DecimalField("preço por unidade (Kz)", max_digits=14, decimal_places=2)
+    message = models.TextField("mensagem", blank=True)
+    status = models.CharField("estado", max_length=16, choices=OfferStatus.choices(), default=OfferStatus.PENDING.value)
+
+    class Meta(TimeStampedModel.Meta):
+        verbose_name = "proposta"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(status__in=OfferStatus.values()), name="offer_status_valid"),
+            models.CheckConstraint(condition=models.Q(quantity__gt=0), name="offer_qty_positive"),
+            models.CheckConstraint(condition=models.Q(price_kz__gte=0), name="offer_price_non_negative"),
+        ]
+
+
+class Order(TimeStampedModel):
+    offer = models.OneToOneField(Offer, on_delete=models.PROTECT, related_name="order")
+    seller = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="sales")
+    buyer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="purchases")
+    quantity = models.DecimalField(max_digits=12, decimal_places=2)
+    unit = models.CharField(max_length=8, choices=Unit.choices())
+    unit_price_kz = models.DecimalField(max_digits=14, decimal_places=2)
+    status = models.CharField(
+        "estado", max_length=16, choices=OrderStatus.choices(), default=OrderStatus.CONFIRMED.value
+    )
+
+    class Meta(TimeStampedModel.Meta):
+        verbose_name = "encomenda"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(status__in=OrderStatus.values()), name="order_status_valid")
+        ]
+
+    @property
+    def total_kz(self):
+        return self.quantity * self.unit_price_kz

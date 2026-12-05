@@ -1,0 +1,90 @@
+---
+code: PRD
+title: Catálogo de Requisitos
+subtitle: Requisitos funcionais e não funcionais com critérios de aceitação
+version: 1.0
+---
+
+# PRD · Catálogo de Requisitos
+
+Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desejável, F = fase posterior) e critério de aceitação verificável por teste.
+
+## PRD-01 · Identidade e contas
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-01.1 | Registo com telefone angolano (+2449XXXXXXXX), nome e tipo de conta | M | Telefone inválido é recusado; telefone duplicado é recusado |
+| PRD-01.2 | Autorregisto só para agricultor, comprador, fornecedor, cooperativa e transportador | M | Pedido com tipo "agrónomo" devolve 400 |
+| PRD-01.3 | Autenticação JWT com renovação | M | Token expirado devolve 401; renovação devolve novo par |
+| PRD-01.4 | Verificação do telefone por OTP (SMS) | S | Conta não verificada não publica anúncios |
+| PRD-01.5 | Organizações com membros e papéis | S | Administrador adiciona membro; membro não remove administrador |
+| PRD-01.6 | Consentimentos por âmbito, revogáveis | M | Após revogação, o parceiro recebe 403 ao ler dados |
+| PRD-01.7 | Exportação dos próprios dados (JSON/CSV) | S | Ficheiro contém explorações, campanhas e colheitas do utilizador |
+
+## PRD-02 · Território e catálogos
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-02.1 | Catálogo das 21 províncias e respetivos municípios | M | Lista pública devolve 21 províncias |
+| PRD-02.2 | Catálogo de culturas com categoria e ciclo típico | M | Milho, feijão, tomate e mandioca disponíveis na instalação |
+| PRD-02.3 | Catálogo de pragas e tratamentos validados | M | Tratamento químico tem cuidados de segurança preenchidos |
+
+## PRD-03 · Explorações e caderno de campo
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-03.1 | Criar, editar e listar explorações próprias | M | Utilizador não vê explorações de outros (404) |
+| PRD-03.2 | Parcelas com área (ha > 0) e geometria GeoJSON opcional | M | Área 0 recusada; polígono não fechado recusado |
+| PRD-03.3 | Município tem de pertencer à província da exploração | M | Combinação incoerente devolve 400 |
+| PRD-03.4 | Campanhas por parcela e cultura, com estados | M | Colheita prevista antes da sementeira recusada |
+| PRD-03.5 | Atividades com tipo, data, custo (Kz) e dias de trabalho | M | Custo negativo recusado |
+| PRD-03.6 | Registo de colheita com qualidade e perdas; opção de fechar campanha | M | Colheita em campanha perdida devolve 400 |
+| PRD-03.7 | Métricas da campanha: kg/ha, custo/ha, custo/kg, taxa de perdas | M | Valores calculados coincidem com o cálculo manual do teste |
+| PRD-03.8 | Funcionamento offline com sincronização | M (app) | Registo criado sem rede aparece no servidor após sincronizar |
+
+## PRD-04 · Diagnóstico
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-04.1 | Envio de fotografia (≤ 8 MB) com cultura e campanha opcionais | M | Ficheiro > 8 MB recusado |
+| PRD-04.2 | Classificação automática com confiança e versão do modelo | M | Resposta inclui confiança e versão |
+| PRD-04.3 | Confiança abaixo do limiar ou praga desconhecida → a aguardar técnico | M | Nesse estado a lista de tratamentos vem vazia |
+| PRD-04.4 | Fila de revisão para técnicos | M | Utilizador sem perfil técnico recebe 403 |
+| PRD-04.5 | Técnico confirma ou corrige; produtor é notificado | M | Estado passa a confirmado/corrigido; notificação criada |
+| PRD-04.6 | Falha do serviço de IA não bloqueia o envio | M | Com o serviço em baixo, o diagnóstico fica a aguardar técnico |
+
+## PRD-05 · Clima e alertas
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-05.1 | Previsão por município a partir do Open-Meteo, em cache | M | Segundo pedido na mesma hora não chama o serviço externo |
+| PRD-05.2 | Motor de regras configurável (AG-04 §3) | M | Regra "chuva > 5 mm" gera alerta com os dados de origem |
+| PRD-05.3 | Envio de alertas por WhatsApp aos produtores afetados | M | Só recebem produtores com campanha ativa na zona |
+
+## PRD-06 · Preços
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-06.1 | Registo de preço por produto, mercado, data e fonte | M | Preço sem fonte recusado |
+| PRD-06.2 | Resumo por produto e província (mín., mediana, máx., últimos 30 dias) | M | Mediana correta para conjunto de teste |
+
+## PRD-07 · Marketplace
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-07.1 | Anúncios de produto, insumo e procura, com regras por tipo de conta (RD-05) | M | Fornecedor a publicar "produto" recebe 400 |
+| PRD-07.2 | Feed público com filtros (tipo, província, cultura) e pesquisa | M | Anónimo lê anúncios ativos; não vê fechados por omissão |
+| PRD-07.3 | Propostas; proibido propor ao próprio anúncio | M | Proposta própria devolve 400 |
+| PRD-07.4 | Aceitar proposta cria encomenda e atualiza quantidade (RD-06, RD-07) | M | Quantidade a zero fecha anúncio e recusa pendentes |
+| PRD-07.5 | Avaliação mútua após encomenda (1 a 5) | S | Segunda avaliação da mesma parte recusada |
+| PRD-07.6 | Pagamento por Multicaixa Express | F | — |
+
+## PRD-08 · Não funcionais
+
+| ID | Requisito | Aceitação |
+| --- | --- | --- |
+| PRD-08.1 | p95 < 500 ms em leituras com 50 000 produtores simulados | Teste de carga no staging |
+| PRD-08.2 | Isolamento de dados por dono em todos os endpoints | Testes de acesso cruzado em cada recurso |
+| PRD-08.3 | Cobertura ≥ 85% em domínio e serviços | Relatório de cobertura no CI |
+| PRD-08.4 | Interface e mensagens de erro em português | Revisão de cadeias de texto |
+| PRD-08.5 | Documentação OpenAPI sempre atualizada | Esquema gerado sem avisos no CI |

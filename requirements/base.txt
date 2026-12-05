@@ -1,0 +1,8 @@
+# Dependências de execução (TAD-001 §1). Atualizadas por Dependabot com revisão.
+Django==5.2.19
+djangorestframework==3.17.2
+djangorestframework-simplejwt==5.5.1
+drf-spectacular==0.30.0
+django-filter==25.1
+django-environ==0.14.0
+Pillow==12.3.0

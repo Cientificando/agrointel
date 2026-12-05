@@ -1,0 +1,4 @@
+-r base.txt
+gunicorn==27.0.1
+psycopg[binary]==3.3.9
+argon2-cffi==25.1.0

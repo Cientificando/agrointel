@@ -1,0 +1,36 @@
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import URLPattern, URLResolver, include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
+from apps.core.interfaces.views import health, home
+
+admin.site.site_header = "AgroIntel · Administração"
+admin.site.site_title = "AgroIntel"
+admin.site.index_title = "Painel de gestão"
+
+api_v1: list[URLPattern | URLResolver] = [
+    path("auth/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("accounts/", include("apps.accounts.interfaces.api.urls")),
+    path("geo/", include("apps.geo.interfaces.api.urls")),
+    path("farms/", include("apps.farms.interfaces.api.urls")),
+    path("seasons/", include("apps.seasons.interfaces.api.urls")),
+    path("diagnosis/", include("apps.diagnosis.interfaces.api.urls")),
+    path("marketplace/", include("apps.marketplace.interfaces.api.urls")),
+    path("prices/", include("apps.prices.interfaces.api.urls")),
+]
+
+urlpatterns = [
+    path("", home, name="home"),
+    path("health/", health, name="health"),
+    path("admin/", admin.site.urls),
+    path("api/v1/", include(api_v1)),
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="api-docs"),
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

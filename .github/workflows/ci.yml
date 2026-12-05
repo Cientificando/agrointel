@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - run: pip install -r requirements/dev.txt
+      - name: Ruff
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: mypy
+        run: mypy apps config
+      - name: Migrações em falta
+        run: python manage.py makemigrations --check --dry-run
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+      - name: Esquema OpenAPI sem avisos
+        run: python manage.py spectacular --file schema.yml --validate --fail-on-warn
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+      - name: pip-audit
+        run: pip install pip-audit && pip-audit -r requirements/base.txt
+
+  tests-sqlite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - run: pip install -r requirements/dev.txt
+      - run: pytest --cov --cov-report=term --cov-fail-under=85
+
+  tests-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: agrointel
+          POSTGRES_USER: agrointel
+          POSTGRES_PASSWORD: agrointel
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U agrointel" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - run: pip install -r requirements/dev.txt "psycopg[binary]==3.3.9"
+      - run: pytest
+        env:
+          TEST_DATABASE_URL: postgres://agrointel:agrointel@localhost:5432/agrointel

@@ -1,0 +1,40 @@
+# Ambiente opcional com PostgreSQL 16 e Redis (ADR-010).
+# Uso: docker compose up -d db  → definir DATABASE_URL no .env → python manage.py migrate
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: agrointel
+      POSTGRES_USER: agrointel
+      POSTGRES_PASSWORD: agrointel
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agrointel"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  web:
+    build: .
+    profiles: ["full"]
+    environment:
+      SECRET_KEY: dev-compose-secret-change-me
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      SECURE_SSL_REDIRECT: "False"
+      DATABASE_URL: postgres://agrointel:agrointel@db:5432/agrointel
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

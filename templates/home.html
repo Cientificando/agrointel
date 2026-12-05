@@ -1,0 +1,49 @@
+{% load static %}<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgroIntel · Inteligência para quem cultiva</title>
+  <link rel="icon" href="{% static 'brand/agrointel-simbolo.svg' %}">
+  <link rel="stylesheet" href="{% static 'brand/tokens.css' %}">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--ai-papel); color: var(--ai-tinta); }
+    header { background: var(--ai-terra-noite); color: #fff; padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; }
+    header img { height: 36px; }
+    header nav a { color: #B7C4D1; text-decoration: none; margin-left: 24px; font-size: 14px; }
+    header nav a:hover { color: #fff; }
+    main { max-width: 960px; margin: 0 auto; padding: 72px 32px; }
+    h1 { font-size: 40px; line-height: 1.1; color: var(--ai-terra-noite); margin: 0 0 16px; letter-spacing: -0.5px; }
+    p.lead { font-size: 18px; color: var(--ai-cinza-600); max-width: 620px; line-height: 1.55; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 48px; }
+    .card { background: #fff; border: 1px solid var(--ai-cinza-200); border-radius: 10px; padding: 20px; }
+    .card b { display: block; color: var(--ai-terra-noite); margin-bottom: 6px; }
+    .card span { font-size: 14px; color: var(--ai-cinza-600); line-height: 1.5; }
+    .actions { margin-top: 40px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 12px 20px; border-radius: 10px; font-weight: 600; text-decoration: none; font-size: 15px; }
+    .btn.primary { background: var(--ai-broto); color: #fff; }
+    .btn.secondary { border: 1px solid var(--ai-terra-noite); color: var(--ai-terra-noite); }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="{% static 'brand/agrointel-logo-horizontal-negativo.svg' %}" alt="AgroIntel">
+    <nav><a href="/api/docs/">API</a><a href="/admin/">Administração</a><a href="/health/">Estado</a></nav>
+  </header>
+  <main>
+    <h1>Inteligência para quem cultiva.</h1>
+    <p class="lead">A AgroIntel liga o produtor angolano ao conhecimento, ao mercado e ao financiamento, a partir do histórico real de cada exploração.</p>
+    <div class="grid">
+      <div class="card"><b>Produzir</b><span>Caderno de campo, diagnóstico por imagem e alertas.</span></div>
+      <div class="card"><b>Vender</b><span>Preços de referência e marketplace com encomendas.</span></div>
+      <div class="card"><b>Financiar</b><span>Score agrícola e crédito com parceiros (fase 3).</span></div>
+      <div class="card"><b>Movimentar</b><span>Insumos agregados e frete por rota (fase 3).</span></div>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="/api/docs/">Explorar a API</a>
+      <a class="btn secondary" href="/admin/">Painel de gestão</a>
+    </div>
+  </main>
+</body>
+</html>
