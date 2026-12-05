@@ -91,3 +91,19 @@ def reputation_summary(ratings: list[int], delivered: int) -> dict:
     """PRD-07.7: média (1 casa decimal) e número de encomendas entregues."""
     average = round(sum(ratings) / len(ratings), 1) if ratings else None
     return {"average": average, "reviews": len(ratings), "delivered_orders": delivered}
+
+
+# ---------- F2.3 · rastreabilidade ----------
+
+LOT_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # sem 0/O, 1/I/L, para ler e ditar sem erros
+LOT_LENGTH = 8
+VERIFIED_PRODUCER = "Produtor verificado AgroIntel"
+
+
+def new_lot_code(randbelow) -> str:
+    return "".join(LOT_ALPHABET[randbelow(len(LOT_ALPHABET))] for _ in range(LOT_LENGTH))
+
+
+def producer_label(*, full_name: str, buyer_consent: bool) -> str:
+    """PRD-10.2: o nome só com consentimento ativo; caso contrário, rótulo neutro."""
+    return full_name if buyer_consent else VERIFIED_PRODUCER

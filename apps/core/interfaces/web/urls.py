@@ -7,6 +7,7 @@ from apps.accounts.interfaces.web import views as accounts
 from apps.advisory.interfaces.web import views as advisory
 from apps.diagnosis.interfaces.web import views as diagnosis
 from apps.farms.interfaces.web import views as farms
+from apps.marketplace.interfaces.web import trace_views
 from apps.marketplace.interfaces.web import views as market
 from apps.messaging.interfaces.web import views as messaging
 from apps.prices.interfaces.web import views as prices
@@ -38,6 +39,8 @@ urlpatterns = [
     path("mercado/propostas/<uuid:pk>/<str:decision>/", market.offer_decision, name="offer-decision"),
     path("mercado/encomendas/<uuid:pk>/<str:action>/", market.order_action, name="order-action"),
     path("mercado/<uuid:pk>/", market.listing_detail, name="listing-detail"),
+    path("rastreio/<str:code>/", trace_views.trace_page, name="trace"),
+    path("rastreio/<str:code>/qr.svg", trace_views.trace_qr, name="trace-qr"),
     path("precos/", prices.prices, name="prices"),
     path("assistente/", advisory.assistant, name="assistant"),
     path("assistente/<uuid:pk>/", advisory.assistant, name="assistant-conversation"),

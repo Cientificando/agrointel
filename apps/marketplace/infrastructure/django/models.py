@@ -101,3 +101,18 @@ class Review(TimeStampedModel):
                 condition=models.Q(rating__gte=1) & models.Q(rating__lte=5), name="review_rating_1_5"
             ),
         ]
+
+
+class TraceLot(TimeStampedModel):
+    """Lote rastreável de uma encomenda ligada a uma colheita (PRD-10.1)."""
+
+    code = models.CharField("código do lote", max_length=12, unique=True)
+    order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="trace_lot")
+    harvest = models.ForeignKey("seasons.Harvest", on_delete=models.PROTECT, related_name="trace_lots")
+
+    class Meta(TimeStampedModel.Meta):
+        verbose_name = "lote rastreável"
+        verbose_name_plural = "lotes rastreáveis"
+
+    def __str__(self) -> str:
+        return self.code

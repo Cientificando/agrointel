@@ -155,3 +155,10 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-09.2 | O webhook de confirmação valida a assinatura e é idempotente | F | Assinatura inválida → 403; o mesmo evento duas vezes não altera nada |
 | PRD-09.3 | O valor pago tem de coincidir com o total da encomenda | F | Valor diferente → pagamento `failed` com motivo `amount_mismatch` |
 
+## PRD-10 · Rastreabilidade (flag `traceability`)
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-10.1 | Cada encomenda ligada a uma colheita gera um código de lote curto, com página pública e QR code | F | `/rastreio/<código>/` mostra cultura, província, mês da colheita e produtor |
+| PRD-10.2 | O nome do produtor só aparece com consentimento de âmbito `buyer` ativo, verificado a cada visualização | F | Sem consentimento (ou depois de revogado) aparece "Produtor verificado AgroIntel" |
+

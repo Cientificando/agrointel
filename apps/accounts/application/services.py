@@ -92,3 +92,8 @@ def verify_otp(user: User, code: str) -> User:
     if wrong:  # fora do atomic para a tentativa falhada ficar registada
         raise DomainError("Código incorreto.", "otp_invalid")
     return user
+
+
+def has_active_buyer_consent(user_id) -> bool:
+    """PRD-10.2: consentimento de rastreabilidade para comprador (âmbito `buyer`) ativo."""
+    return Consent.objects.filter(user_id=user_id, scope="buyer", revoked_at__isnull=True).exists()

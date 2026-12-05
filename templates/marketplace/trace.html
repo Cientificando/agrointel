@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Lote" %} {{ lot.code }}{% endblock %}
+{% block content %}
+<h1>{% translate "Lote" %} <span class="num">{{ lot.code }}</span></h1>
+<section class="card">
+  <p><strong>{% translate "Produto" %}:</strong> {{ lot.crop }}</p>
+  <p><strong>{% translate "Origem" %}:</strong> {{ lot.province }}, Angola</p>
+  <p><strong>{% translate "Colheita" %}:</strong> {{ lot.harvest_month|date:"F \d\e Y" }}</p>
+  <p><strong>{% translate "Produtor" %}:</strong> {{ lot.producer }}</p>
+</section>
+<p><img src="{% url 'web:trace-qr' lot.code %}" alt="{% translate 'Código QR deste lote' %}" width="180" height="180"></p>
+{% endblock %}

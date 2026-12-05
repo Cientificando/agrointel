@@ -11,3 +11,5 @@ celery[redis]==5.7.0
 redis==8.1.0
 # F1.6 · Ingestão de PDF na base de conhecimento
 pypdf==7.1.1
+# F2.3 · QR code da rastreabilidade
+segno==1.6.6
