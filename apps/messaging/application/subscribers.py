@@ -2,6 +2,7 @@
 
 from django.contrib.auth import get_user_model
 
+from apps.climate.domain.events import AlertRaised
 from apps.core.application.events import subscribe
 from apps.diagnosis.domain.events import DiagnosisConfirmed, DiagnosisCorrected, DiagnosisReviewed
 from apps.marketplace.domain.events import OfferAccepted
@@ -34,7 +35,16 @@ def on_offer_accepted(event: OfferAccepted) -> None:
         )
 
 
+def on_alert_raised(event: AlertRaised) -> None:
+    """PRD-05.3: o alerta segue pelos canais do produtor (WhatsApp por omissão)."""
+    for user in get_user_model().objects.filter(pk__in=event.recipient_ids, is_active=True):
+        services.notify(
+            recipient=user, template="weather_alert", context={"alert_id": event.alert_id, "message": event.message}
+        )
+
+
 def register() -> None:
+    subscribe(AlertRaised, on_alert_raised)
     subscribe(DiagnosisConfirmed, on_diagnosis_reviewed)
     subscribe(DiagnosisCorrected, on_diagnosis_reviewed)
     subscribe(OfferAccepted, on_offer_accepted)

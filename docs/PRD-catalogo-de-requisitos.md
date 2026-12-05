@@ -60,6 +60,7 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-05.1 | Previsão por município a partir do Open-Meteo, em cache | M | Segundo pedido na mesma hora não chama o serviço externo |
 | PRD-05.2 | Motor de regras configurável (AG-04 §3) | M | Regra "chuva > 5 mm" gera alerta com os dados de origem |
 | PRD-05.3 | Envio de alertas por WhatsApp aos produtores afetados | M | Só recebem produtores com campanha ativa na zona |
+| PRD-05.4 | Alerta de pressão de praga a partir de diagnósticos confirmados | M | ≥ 5 diagnósticos revistos da mesma praga no mesmo município em 7 dias geram um alerta |
 
 ## PRD-06 · Preços
 

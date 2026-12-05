@@ -45,6 +45,7 @@ LOCAL_APPS = [
     "apps.marketplace",
     "apps.prices",
     "apps.messaging",
+    "apps.climate",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -177,7 +178,13 @@ CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=True)
 CELERY_TASK_EAGER_PROPAGATES = False
 CELERY_TASK_ACKS_LATE = True
 CELERY_TIMEZONE = TIME_ZONE
-CELERY_BEAT_SCHEDULE: dict = {}
+CELERY_BEAT_SCHEDULE: dict = {
+    # AG-02 §5: alertas climáticos de 6 em 6 horas.
+    "climate-weather-alerts": {"task": "climate.evaluate_weather_alerts", "schedule": 6 * 60 * 60},
+}
+
+# Clima (F1.2): Open-Meteo, gratuito e sem chave.
+WEATHER_PROVIDER = env("WEATHER_PROVIDER", default="apps.climate.infrastructure.weather.OpenMeteoProvider")
 
 LOGGING = {
     "version": 1,

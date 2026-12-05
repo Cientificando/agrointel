@@ -56,6 +56,8 @@ Alertas determinísticos, por regras explícitas e auditáveis — não por mode
 
 Fonte meteorológica inicial: Open-Meteo (gratuita, sem chave). Cada alerta guarda a regra e os dados que o originaram.
 
+**Implementação (F1.2).** As regras vivem em `AlertRule` (configuráveis no painel; as quatro acima são carregadas por migração). A previsão é obtida pelas coordenadas da exploração, arredondadas a 0,1°, e fica em cache 1 hora. A tarefa periódica corre de 6 em 6 horas e só avalia explorações com campanha ativa e coordenadas; uma exploração sem coordenadas não recebe alertas meteorológicos e a interface pede "adicione a localização". A pressão de praga conta os diagnósticos revistos por técnico (evento `DiagnosisConfirmed`/`DiagnosisCorrected`) por município. Os alertas saem pelo evento `AlertRaised` para o módulo de mensagens.
+
 ## 4. Avaliação e métricas
 
 | Métrica | Objetivo no piloto |

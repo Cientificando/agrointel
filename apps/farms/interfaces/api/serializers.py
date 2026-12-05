@@ -29,6 +29,7 @@ class PlotSerializer(serializers.ModelSerializer):
 class FarmSerializer(serializers.ModelSerializer):
     plots = PlotSerializer(many=True, read_only=True)
     total_area_ha = serializers.DecimalField(max_digits=12, decimal_places=3, read_only=True)
+    location_warning = serializers.SerializerMethodField()
 
     class Meta:
         model = Farm
@@ -42,6 +43,13 @@ class FarmSerializer(serializers.ModelSerializer):
             "source",
             "total_area_ha",
             "plots",
+            "location_warning",
             "created_at",
         )
         read_only_fields = ("id", "created_at")
+
+    def get_location_warning(self, obj: Farm) -> str | None:
+        """F1.2: sem coordenadas não há alertas meteorológicos."""
+        if obj.latitude is None or obj.longitude is None:
+            return "Adicione a localização da exploração para receber alertas de clima."
+        return None

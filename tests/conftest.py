@@ -105,3 +105,15 @@ def _reset_fake_gateways():
     yield
     FakeNotificationGateway.reset()
     FakeSmsGateway.reset()
+
+
+@pytest.fixture(autouse=True)
+def _reset_weather_and_cache():
+    from django.core.cache import cache
+
+    from apps.climate.infrastructure.weather import FakeWeatherProvider
+
+    FakeWeatherProvider.reset()
+    cache.clear()
+    yield
+    FakeWeatherProvider.reset()

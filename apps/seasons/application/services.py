@@ -1,5 +1,6 @@
 """Casos de uso do caderno de campo."""
 
+from dataclasses import dataclass
 from decimal import Decimal
 
 from django.db import transaction
@@ -83,3 +84,37 @@ def season_metrics(season: Season) -> rules.SeasonMetrics:
         harvested_kg=totals["kg"] or Decimal("0"),
         lost_kg=totals["lost"] or Decimal("0"),
     )
+
+
+@dataclass(frozen=True)
+class ActiveFarm:
+    """Exploração com pelo menos uma campanha em curso (consulta para outros contextos)."""
+
+    farm_id: str
+    owner_id: str
+    latitude: float | None
+    longitude: float | None
+    province_id: int
+    municipality_id: int | None
+    crop_ids: frozenset[int]
+
+
+def active_farms(*, municipality_id: int | None = None) -> list[ActiveFarm]:
+    qs = Season.objects.filter(status=SeasonStatus.ACTIVE.value).select_related("plot__farm")
+    if municipality_id is not None:
+        qs = qs.filter(plot__farm__municipality_id=municipality_id)
+    farms: dict[str, ActiveFarm] = {}
+    for season in qs:
+        farm = season.plot.farm
+        key = str(farm.pk)
+        crops = farms[key].crop_ids if key in farms else frozenset()
+        farms[key] = ActiveFarm(
+            farm_id=key,
+            owner_id=str(farm.owner_id),
+            latitude=float(farm.latitude) if farm.latitude is not None else None,
+            longitude=float(farm.longitude) if farm.longitude is not None else None,
+            province_id=farm.province_id,
+            municipality_id=farm.municipality_id,
+            crop_ids=crops | {season.crop_id},
+        )
+    return list(farms.values())

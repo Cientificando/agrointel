@@ -11,3 +11,4 @@ NOTIFICATION_GATEWAY = "apps.messaging.infrastructure.gateways.FakeNotificationG
 WHATSAPP_TOKEN = ""
 WHATSAPP_PHONE_ID = ""
 SMS_HTTP_URL = ""
+WEATHER_PROVIDER = "apps.climate.infrastructure.weather.FakeWeatherProvider"

@@ -22,6 +22,7 @@ api_v1: list[URLPattern | URLResolver] = [
     path("marketplace/", include("apps.marketplace.interfaces.api.urls")),
     path("prices/", include("apps.prices.interfaces.api.urls")),
     path("notifications/", include("apps.messaging.interfaces.api.urls")),
+    path("climate/", include("apps.climate.interfaces.api.urls")),
 ]
 
 urlpatterns = [
