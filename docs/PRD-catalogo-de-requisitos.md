@@ -170,3 +170,10 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-11.1 | Planos com preço em Kz e funcionalidades, configuráveis no painel; subscrição cobrada pela porta de pagamentos | F | Pagamento confirmado ativa a subscrição pelo período do plano; plano sem preço definido não se subscreve |
 | PRD-11.2 | Funcionalidades pagas protegidas por `has_entitlement(user, feature)` | F | Sem subscrição ativa a funcionalidade devolve 402 |
 
+## PRD-12 · Painéis (flag `dashboards`)
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-12.1 | Painel institucional com agregados anonimizados por província e cultura, sem grupos com menos de 10 produtores (AG-05 §2); painéis de cooperativa (plano Pro) e comprador (plano Business) | F | Um grupo com 9 produtores não aparece e é contado em `suppressed_groups` |
+| PRD-12.2 | Exportação CSV de cada painel | F | `?export=csv` devolve `text/csv` com cabeçalho |
+
