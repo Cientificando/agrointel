@@ -10,3 +10,9 @@ class SyncStatus(LabeledEnum):
     APPLIED = "applied", "Aplicada"
     STALE = "stale", "Ignorada (o servidor tem versão mais recente)"
     ERROR = "error", "Erro"
+
+
+class ExportStatus(LabeledEnum):
+    PENDING = "pending", "Em preparação"
+    READY = "ready", "Pronta"
+    FAILED = "failed", "Falhada"

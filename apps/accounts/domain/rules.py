@@ -39,3 +39,23 @@ def normalize_phone(raw: str) -> str:
 def ensure_self_service(account_type: str) -> None:
     if account_type not in SELF_SERVICE_TYPES:
         raise DomainError("Este tipo de conta requer verificação da equipa.", "account_type_restricted")
+
+
+# PRD-01.4 · OTP por SMS
+OTP_LENGTH = 6
+OTP_TTL_SECONDS = 10 * 60
+OTP_MAX_ATTEMPTS = 5
+OTP_MAX_REQUESTS = 3
+OTP_REQUEST_WINDOW_SECONDS = 15 * 60
+
+
+def ensure_can_request_otp(recent_requests: int) -> None:
+    if recent_requests >= OTP_MAX_REQUESTS:
+        raise DomainError("Pediu demasiados códigos. Aguarde alguns minutos e tente de novo.", "otp_rate_limited")
+
+
+def ensure_otp_usable(*, expired: bool, attempts: int) -> None:
+    if attempts >= OTP_MAX_ATTEMPTS:
+        raise DomainError("Tentativas esgotadas. Peça um novo código.", "otp_attempts_exceeded")
+    if expired:
+        raise DomainError("O código expirou. Peça um novo código.", "otp_expired")

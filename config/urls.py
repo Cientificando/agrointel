@@ -3,8 +3,9 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import URLPattern, URLResolver, include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.views import TokenRefreshView
 
+from apps.accounts.interfaces.api.views import ThrottledTokenObtainPairView
 from apps.core.interfaces.views import health, home
 
 admin.site.site_header = "AgroIntel · Administração"
@@ -12,7 +13,7 @@ admin.site.site_title = "AgroIntel"
 admin.site.index_title = "Painel de gestão"
 
 api_v1: list[URLPattern | URLResolver] = [
-    path("auth/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("auth/token/", ThrottledTokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("accounts/", include("apps.accounts.interfaces.api.urls")),
     path("geo/", include("apps.geo.interfaces.api.urls")),
@@ -24,6 +25,7 @@ api_v1: list[URLPattern | URLResolver] = [
     path("notifications/", include("apps.messaging.interfaces.api.urls")),
     path("climate/", include("apps.climate.interfaces.api.urls")),
     path("sync/", include("apps.sync.interfaces.api.urls")),
+    path("exports/", include("apps.sync.interfaces.api.export_urls")),
 ]
 
 urlpatterns = [

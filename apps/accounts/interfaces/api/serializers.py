@@ -6,6 +6,8 @@ from apps.accounts.infrastructure.django.models import Consent, User
 
 
 class UserSerializer(serializers.ModelSerializer):
+    phone_verified = serializers.BooleanField(read_only=True)
+
     class Meta:
         model = User
         fields = (
@@ -16,9 +18,10 @@ class UserSerializer(serializers.ModelSerializer):
             "account_type",
             "province",
             "preferred_language",
+            "phone_verified",
             "date_joined",
         )
-        read_only_fields = ("id", "phone", "account_type", "date_joined")
+        read_only_fields = ("id", "phone", "account_type", "phone_verified", "date_joined")
 
 
 class RegisterSerializer(serializers.Serializer):
@@ -41,3 +44,12 @@ class ConsentSerializer(serializers.ModelSerializer):
         model = Consent
         fields = ("id", "scope", "granted_to", "created_at", "revoked_at", "is_active")
         read_only_fields = ("id", "created_at", "revoked_at", "is_active")
+
+
+class OtpRequestResultSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+    expires_in = serializers.IntegerField()
+
+
+class OtpVerifySerializer(serializers.Serializer):
+    code = serializers.RegexField(r"^\d{6}$", error_messages={"invalid": "O código tem 6 dígitos."})

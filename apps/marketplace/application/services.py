@@ -12,6 +12,7 @@ from apps.marketplace.infrastructure.django.models import Listing, Offer, Order
 
 @transaction.atomic
 def publish_listing(*, owner, **data) -> Listing:
+    rules.ensure_verified(owner.phone_verified)
     rules.ensure_can_publish(data["kind"], owner.account_type)
     rules.ensure_positive(data["quantity"], "quantidade")
     harvest = data.get("harvest")

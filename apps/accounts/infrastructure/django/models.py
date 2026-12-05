@@ -48,6 +48,7 @@ class User(AbstractUser):
     preferred_language = models.CharField(
         "língua preferida", max_length=8, choices=Language.choices(), default=Language.PT.value
     )
+    phone_verified_at = models.DateTimeField("telefone verificado em", null=True, blank=True)
 
     USERNAME_FIELD = "phone"
     REQUIRED_FIELDS = ["full_name"]
@@ -69,6 +70,25 @@ class User(AbstractUser):
     @property
     def is_farmer(self) -> bool:
         return self.account_type in FARMER_TYPES
+
+    @property
+    def phone_verified(self) -> bool:
+        return self.phone_verified_at is not None
+
+
+class PhoneOTP(TimeStampedModel):
+    """Código de verificação por SMS (PRD-01.4). Só se guarda o HMAC do código."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="otps")
+    code_hash = models.CharField("HMAC do código", max_length=64)
+    expires_at = models.DateTimeField("expira em")
+    attempts = models.PositiveSmallIntegerField("tentativas", default=0)
+    consumed_at = models.DateTimeField("usado em", null=True, blank=True)
+
+    class Meta(TimeStampedModel.Meta):
+        verbose_name = "código OTP"
+        verbose_name_plural = "códigos OTP"
+        constraints = [models.CheckConstraint(condition=models.Q(attempts__lte=5), name="otp_attempts_max_5")]
 
 
 class Organization(TimeStampedModel):

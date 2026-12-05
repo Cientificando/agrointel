@@ -6,6 +6,7 @@ from functools import partial
 from django.db import transaction
 from django.utils import timezone
 
+from apps.core.domain.errors import DomainError
 from apps.messaging.domain.enums import Channel, NotificationStatus
 from apps.messaging.domain.ports import GatewayError
 from apps.messaging.domain.rules import MAX_ATTEMPTS
@@ -51,17 +52,13 @@ def notify(*, recipient, template: str, context: dict, external: bool = True) ->
     return created
 
 
-def send_sms_now(*, recipient, template: str, context: dict) -> Notification:
-    """Mensagens transacionais (OTP): SMS independentemente das preferências."""
-    notification = Notification.objects.create(
-        recipient=recipient,
-        channel=Channel.SMS.value,
-        template=template,
-        context=context,
-        body=render(template, context),
-    )
-    transaction.on_commit(partial(_schedule, str(notification.pk)))
-    return notification
+def send_direct_sms(*, to: str, text: str) -> str:
+    """SMS transacional que não fica gravado (ex.: OTP, PRD-01.4). Erros chegam ao cliente sanitizados."""
+    try:
+        return get_sms_gateway().send_sms(to=to, text=text)
+    except GatewayError as exc:
+        logger.warning("Falha no envio de SMS direto: %s", exc)
+        raise DomainError("Não foi possível enviar o SMS. Tente novamente dentro de momentos.", "sms_failed") from exc
 
 
 def _schedule(notification_id: str) -> None:

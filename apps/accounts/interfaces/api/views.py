@@ -2,16 +2,34 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import generics, mixins, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from apps.accounts.application import services
+from apps.accounts.domain import rules
 from apps.accounts.infrastructure.django.models import Consent
 
-from .serializers import ConsentSerializer, RegisterSerializer, UserSerializer
+from .serializers import (
+    ConsentSerializer,
+    OtpRequestResultSerializer,
+    OtpVerifySerializer,
+    RegisterSerializer,
+    UserSerializer,
+)
+
+
+class ThrottledTokenObtainPairView(TokenObtainPairView):
+    """Login com limite de pedidos (CLAUDE.md §12)."""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
 
 class RegisterView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
     @extend_schema(request=RegisterSerializer, responses={201: UserSerializer})
     def post(self, request):
@@ -50,3 +68,28 @@ class ConsentViewSet(
     def revoke(self, request, pk=None):
         consent = services.revoke_consent(self.get_object())
         return Response(self.get_serializer(consent).data)
+
+
+class OtpRequestView(APIView):
+    """PRD-01.4: envia um código de 6 dígitos por SMS para o telefone da conta."""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp"
+
+    @extend_schema(request=None, responses={202: OtpRequestResultSerializer})
+    def post(self, request):
+        services.request_otp(request.user)
+        body = {"detail": "Enviámos um código por SMS.", "expires_in": rules.OTP_TTL_SECONDS}
+        return Response(body, status=status.HTTP_202_ACCEPTED)
+
+
+class OtpVerifyView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp"
+
+    @extend_schema(request=OtpVerifySerializer, responses={200: UserSerializer})
+    def post(self, request):
+        payload = OtpVerifySerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        user = services.verify_otp(request.user, payload.validated_data["code"])
+        return Response(UserSerializer(user).data)

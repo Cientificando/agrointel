@@ -49,3 +49,9 @@ def parties(kind: str, *, listing_owner, offer_author):
     if kind == ListingKind.DEMAND:
         return offer_author, listing_owner
     return listing_owner, offer_author
+
+
+def ensure_verified(phone_verified: bool) -> None:
+    """PRD-01.4: só contas com telefone verificado publicam anúncios."""
+    if not phone_verified:
+        raise DomainError("Confirme o seu número de telefone antes de publicar anúncios.", "phone_not_verified")

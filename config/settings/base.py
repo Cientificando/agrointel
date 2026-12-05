@@ -105,6 +105,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Ficheiros privados (exportações de dados, PRD-01.7): nunca servidos diretamente.
+PRIVATE_STORAGE_ROOT = env("PRIVATE_STORAGE_ROOT", default=str(BASE_DIR / "private"))
 
 # Limite de upload de imagens de diagnóstico (bytes).
 DIAGNOSIS_MAX_IMAGE_BYTES = 8 * 1024 * 1024
@@ -134,7 +136,15 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min"},
+    # AG-05 §5 e CLAUDE.md §12: limites globais e por âmbito (login/registo, OTP, assistente, webhooks).
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "60/min",
+        "user": "600/min",
+        "auth": "10/min",
+        "otp": "5/min",
+        "assistant": "30/hour",
+        "webhook": "120/min",
+    },
 }
 
 SIMPLE_JWT = {
@@ -182,6 +192,7 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE: dict = {
     # AG-02 §5: alertas climáticos de 6 em 6 horas.
     "climate-weather-alerts": {"task": "climate.evaluate_weather_alerts", "schedule": 6 * 60 * 60},
+    "purge-expired-exports": {"task": "sync.purge_expired_exports", "schedule": 24 * 60 * 60},
 }
 
 # Clima (F1.2): Open-Meteo, gratuito e sem chave.

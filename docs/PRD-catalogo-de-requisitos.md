@@ -16,10 +16,10 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-01.1 | Registo com telefone angolano (+2449XXXXXXXX), nome e tipo de conta | M | Telefone inválido é recusado; telefone duplicado é recusado |
 | PRD-01.2 | Autorregisto só para agricultor, comprador, fornecedor, cooperativa e transportador | M | Pedido com tipo "agrónomo" devolve 400 |
 | PRD-01.3 | Autenticação JWT com renovação | M | Token expirado devolve 401; renovação devolve novo par |
-| PRD-01.4 | Verificação do telefone por OTP (SMS) | S | Conta não verificada não publica anúncios |
+| PRD-01.4 | Verificação do telefone por OTP (SMS): 6 dígitos, válido 10 min, máximo 5 tentativas, limite de pedidos | S | Conta não verificada não publica anúncios; código errado, expirado ou com tentativas esgotadas é recusado |
 | PRD-01.5 | Organizações com membros e papéis | S | Administrador adiciona membro; membro não remove administrador |
 | PRD-01.6 | Consentimentos por âmbito, revogáveis | M | Após revogação, o parceiro recebe 403 ao ler dados |
-| PRD-01.7 | Exportação dos próprios dados (JSON/CSV) | S | Ficheiro contém explorações, campanhas e colheitas do utilizador |
+| PRD-01.7 | Exportação dos próprios dados (JSON e CSV num zip), gerada em tarefa e descarregável por URL assinada válida 24 h | S | Ficheiro contém explorações, campanhas e colheitas do utilizador e nada de outros; URL adulterado ou expirado é recusado |
 
 ## PRD-02 · Território e catálogos
 

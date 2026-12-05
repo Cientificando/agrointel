@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User
@@ -9,6 +10,8 @@ from apps.geo.models import Province
 
 
 def make_user(phone="+244923000001", account_type="farmer", **extra) -> User:
+    """Utilizador de teste com telefone já verificado (PRD-01.4), salvo `phone_verified_at=None`."""
+    extra.setdefault("phone_verified_at", timezone.now())
     return User.objects.create_user(
         phone=phone,
         password="Senha-forte-123",

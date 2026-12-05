@@ -61,7 +61,8 @@ Tipos de conta técnicos (agente, agrónomo, instituição financeira) não são
 
 ## 6. Retenção e direitos do titular
 
-- O produtor pode exportar os seus dados (JSON/CSV) e pedir a eliminação da conta.
+- O produtor pode exportar os seus dados (JSON/CSV) e pedir a eliminação da conta. A exportação (F1.5) é gerada numa tarefa assíncrona, guardada em armazenamento privado (fora de `media/`) e descarregada por um URL assinado que expira em 24 horas.
+- O código OTP nunca é guardado em claro: fica só o seu HMAC, e a mensagem SMS não é gravada nas notificações.
 - Na eliminação, os dados pessoais são apagados em 30 dias; registos comerciais exigidos por lei são mantidos de forma pseudonimizada.
 - Logs técnicos: retenção de 90 dias.
 
