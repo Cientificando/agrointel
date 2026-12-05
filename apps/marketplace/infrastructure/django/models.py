@@ -2,7 +2,7 @@ from django.conf import settings
 from django.db import models
 
 from apps.core.infrastructure.django.models import SyncableModel, TimeStampedModel, TrackedModel
-from apps.marketplace.domain.enums import ListingKind, ListingStatus, OfferStatus, OrderStatus, Unit
+from apps.marketplace.domain.enums import InputRequestStatus, ListingKind, ListingStatus, OfferStatus, OrderStatus, Unit
 
 
 class Listing(SyncableModel, TrackedModel):
@@ -116,3 +116,34 @@ class TraceLot(TimeStampedModel):
 
     def __str__(self) -> str:
         return self.code
+
+
+class InputRequest(TimeStampedModel):
+    """Pedido de insumo de um membro à sua cooperativa (F3.5, PRD-21.3)."""
+
+    member = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="input_requests")
+    cooperative = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE, related_name="input_requests")
+    description = models.CharField("insumo", max_length=140)
+    quantity = models.DecimalField("quantidade", max_digits=12, decimal_places=2)
+    unit = models.CharField("unidade", max_length=8, choices=Unit.choices(), default=Unit.KG.value)
+    status = models.CharField(
+        "estado", max_length=16, choices=InputRequestStatus.choices(), default=InputRequestStatus.OPEN.value
+    )
+    listing = models.ForeignKey(
+        Listing, on_delete=models.SET_NULL, null=True, blank=True, related_name="aggregated_requests"
+    )
+
+    class Meta(TimeStampedModel.Meta):
+        verbose_name = "pedido de insumo"
+        verbose_name_plural = "pedidos de insumos"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(status__in=InputRequestStatus.values()), name="input_request_status_valid"
+            ),
+            models.CheckConstraint(condition=models.Q(unit__in=Unit.values()), name="input_request_unit_valid"),
+            models.CheckConstraint(condition=models.Q(quantity__gt=0), name="input_request_qty_positive"),
+        ]
+
+    @property
+    def owner_id(self):
+        return self.member_id

@@ -199,4 +199,5 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | --- | --- | --- | --- |
 | PRD-21.1 | Pedidos de frete agrupados por rota: mesma origem e destino (província) com janelas de datas sobrepostas | F | Pedidos com janelas sobrepostas ficam no mesmo grupo; janelas separadas ou destinos diferentes ficam em grupos distintos |
 | PRD-21.2 | Só contas de transportador fazem propostas de frete; o requerente aceita uma e as restantes são recusadas | F | Proposta de outro tipo de conta devolve 400 `not_transporter` |
+| PRD-21.3 | A cooperativa agrega os pedidos de insumos dos membros num único anúncio de procura | F | O anúncio soma as quantidades dos pedidos abertos com a mesma descrição e unidade; os pedidos ficam ligados a ele; só o administrador da cooperativa agrega |
 

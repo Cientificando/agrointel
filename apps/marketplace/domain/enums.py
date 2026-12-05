@@ -33,3 +33,9 @@ class Unit(LabeledEnum):
     BOX = "box", "caixa"
     LITER = "l", "litro"
     UNIT = "un", "unidade"
+
+
+class InputRequestStatus(LabeledEnum):
+    OPEN = "open", "Aberto"
+    AGGREGATED = "aggregated", "Agregado num anúncio"
+    CANCELLED = "cancelled", "Cancelado"

@@ -182,6 +182,7 @@ SPECTACULAR_SETTINGS = {
         "ClaimStatusEnum": "apps.finance.domain.enums.ClaimStatus.choices",
         "FreightStatusEnum": "apps.logistics.domain.enums.FreightStatus.choices",
         "FreightProposalStatusEnum": "apps.logistics.domain.enums.ProposalStatus.choices",
+        "InputRequestStatusEnum": "apps.marketplace.domain.enums.InputRequestStatus.choices",
     },
     "TITLE": "AgroIntel API",
     "DESCRIPTION": "API da plataforma AgroIntel — o sistema operativo do produtor angolano.",
