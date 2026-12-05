@@ -44,6 +44,7 @@ LOCAL_APPS = [
     "apps.diagnosis",
     "apps.marketplace",
     "apps.prices",
+    "apps.messaging",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -156,6 +157,18 @@ SPECTACULAR_SETTINGS = {
 }
 
 DIAGNOSIS_SERVICE_URL = env("DIAGNOSIS_SERVICE_URL", default="")
+
+# Mensagens (F1.1). O WhatsApp Cloud só é usado com token e ID do número; sem eles,
+# usa-se NOTIFICATION_GATEWAY (Console em desenvolvimento, Fake nos testes).
+NOTIFICATION_GATEWAY = env(
+    "NOTIFICATION_GATEWAY", default="apps.messaging.infrastructure.gateways.ConsoleNotificationGateway"
+)
+WHATSAPP_TOKEN = env("WHATSAPP_TOKEN", default="")
+WHATSAPP_PHONE_ID = env("WHATSAPP_PHONE_ID", default="")
+WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", default="v21.0")
+SMS_HTTP_URL = env("SMS_HTTP_URL", default="")
+SMS_HTTP_TOKEN = env("SMS_HTTP_TOKEN", default="")
+SMS_SENDER = env("SMS_SENDER", default="AgroIntel")
 
 # Celery (ADR-012). Sem Redis (Windows, testes) as tarefas correm em modo eager,
 # no próprio processo. Em produção o prod.py desliga o modo eager.

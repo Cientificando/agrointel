@@ -2,9 +2,11 @@
 
 from django.db import transaction
 
+from apps.core.application.events import publish
 from apps.core.domain.errors import DomainError
 from apps.marketplace.domain import rules
 from apps.marketplace.domain.enums import ListingStatus, OfferStatus
+from apps.marketplace.domain.events import OfferAccepted
 from apps.marketplace.infrastructure.django.models import Listing, Offer, Order
 
 
@@ -64,6 +66,22 @@ def accept_offer(offer: Offer, *, by_user) -> Order:
         listing.status = ListingStatus.CLOSED.value
         listing.offers.filter(status=OfferStatus.PENDING.value).update(status=OfferStatus.DECLINED.value)
     listing.save(update_fields=["quantity", "status", "updated_at"])
+    publish(
+        OfferAccepted(
+            order_id=str(order.pk),
+            offer_id=str(offer.pk),
+            listing_id=str(listing.pk),
+            listing_title=listing.title,
+            offer_author_id=str(offer.author_id),
+            seller_id=str(seller.pk),
+            buyer_id=str(buyer.pk),
+            crop_id=str(listing.crop_id) if listing.crop_id else None,
+            province_id=str(listing.province_id),
+            quantity=str(order.quantity),
+            unit=order.unit,
+            unit_price_kz=str(order.unit_price_kz),
+        )
+    )
     return order
 
 

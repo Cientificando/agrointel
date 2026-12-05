@@ -23,7 +23,7 @@ Ruff, formatação, mypy, migrações e OpenAPI verdes; pytest: 60 testes, cober
 
 | Incremento | Estado | Requisitos | Commit |
 | --- | --- | --- | --- |
-| F1.0 · Feature flags, eventos e Celery | Por fazer | PRD-08.6, PRD-08.7 | |
+| F1.0 · Feature flags, eventos e Celery | Feito | PRD-08.6, PRD-08.7 |  3b5a62d |
 | F1.1 · Mensagens e notificações | Por fazer | PRD-14.1–14.3, PRD-04.5 | |
 | F1.2 · Clima e alertas | Por fazer | PRD-05.1–05.4 | |
 | F1.3 · Municípios | Por fazer | PRD-02.4 | |

@@ -21,6 +21,7 @@ api_v1: list[URLPattern | URLResolver] = [
     path("diagnosis/", include("apps.diagnosis.interfaces.api.urls")),
     path("marketplace/", include("apps.marketplace.interfaces.api.urls")),
     path("prices/", include("apps.prices.interfaces.api.urls")),
+    path("notifications/", include("apps.messaging.interfaces.api.urls")),
 ]
 
 urlpatterns = [

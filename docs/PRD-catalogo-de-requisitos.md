@@ -90,3 +90,11 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-08.5 | Documentação OpenAPI sempre atualizada | Esquema gerado sem avisos no CI |
 | PRD-08.6 | Funcionalidades de F2/F3 atrás de feature flags desligadas por omissão (ADR-011) | Com a flag desligada, o endpoint devolve 404 |
 | PRD-08.7 | Eventos de domínio só disparam depois do commit da transação | Num rollback, nenhum subscritor é chamado |
+
+## PRD-14 · Mensagens e notificações
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-14.1 | Notificação criada para cada evento subscrito (diagnóstico revisto, proposta aceite, alerta) | M | `DiagnosisConfirmed`/`DiagnosisCorrected` e `OfferAccepted` criam notificação para o destinatário certo |
+| PRD-14.2 | Uma falha do gateway não perde a notificação | M | Gateway em falha → estado `failed`, nova tentativa com espera exponencial, máximo 5 tentativas |
+| PRD-14.3 | O utilizador vê e marca como lidas as suas notificações | M | API lista só as notificações do próprio; marcar como lida grava `read_at` |

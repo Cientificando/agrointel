@@ -94,3 +94,14 @@ def flags(db):
 def oncommit(django_capture_on_commit_callbacks):
     """Executa os callbacks `on_commit` (eventos de domínio, PRD-08.7) dentro do teste."""
     return lambda: django_capture_on_commit_callbacks(execute=True)
+
+
+@pytest.fixture(autouse=True)
+def _reset_fake_gateways():
+    from apps.messaging.infrastructure.gateways import FakeNotificationGateway, FakeSmsGateway
+
+    FakeNotificationGateway.reset()
+    FakeSmsGateway.reset()
+    yield
+    FakeNotificationGateway.reset()
+    FakeSmsGateway.reset()

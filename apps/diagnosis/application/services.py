@@ -6,8 +6,11 @@ from decimal import Decimal
 from django.conf import settings
 from django.db import transaction
 
+from apps.core.application.events import publish
 from apps.core.domain.errors import DomainError
 from apps.diagnosis.domain import rules
+from apps.diagnosis.domain.enums import DiagnosisStatus
+from apps.diagnosis.domain.events import DiagnosisConfirmed, DiagnosisCorrected
 from apps.diagnosis.domain.ports import Classifier
 from apps.diagnosis.infrastructure.classifiers import get_classifier
 from apps.diagnosis.infrastructure.django.models import Diagnosis, Pest
@@ -65,5 +68,17 @@ def review(diagnosis: Diagnosis, *, reviewer, pest: Pest, notes: str = "") -> Di
         predicted_pest_id=diagnosis.predicted_pest_id, reviewed_pest_id=pest.id
     ).value
     diagnosis.save()
-    # A notificação ao produtor (WhatsApp/push) entra na F1 com o módulo messaging.
+    # PRD-04.5 / AG-01 §4: o messaging notifica o produtor; o clima conta a pressão de praga.
+    farm = diagnosis.season.plot.farm if diagnosis.season is not None else None
+    event_cls = DiagnosisConfirmed if diagnosis.status == DiagnosisStatus.CONFIRMED else DiagnosisCorrected
+    publish(
+        event_cls(
+            diagnosis_id=str(diagnosis.pk),
+            owner_id=str(diagnosis.owner_id),
+            pest_code=pest.code,
+            pest_name=pest.name,
+            municipality_id=str(farm.municipality_id) if farm and farm.municipality_id else None,
+            province_id=str(farm.province_id) if farm else None,
+        )
+    )
     return diagnosis
