@@ -28,6 +28,7 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-02.1 | Catálogo das 21 províncias e respetivos municípios | M | Lista pública devolve 21 províncias |
 | PRD-02.2 | Catálogo de culturas com categoria e ciclo típico | M | Milho, feijão, tomate e mandioca disponíveis na instalação |
 | PRD-02.3 | Catálogo de pragas e tratamentos validados | M | Tratamento químico tem cuidados de segurança preenchidos |
+| PRD-02.4 | Carregamento da lista oficial de municípios por ficheiro CSV (`province_code,name`) | M | O comando é idempotente; código de província desconhecido aborta sem carregar nada |
 
 ## PRD-03 · Explorações e caderno de campo
 
