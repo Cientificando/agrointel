@@ -68,6 +68,8 @@ Todos os canais usam uma única API e um único núcleo de dados. O sistema é u
 
 Implantação por GitHub Actions: testes → imagem Docker → staging automático → produção com aprovação manual.
 
+**Produção (F3.8, ADR-018).** `docker-compose.prod.yml`: Caddy (HTTPS), web (gunicorn), worker e beat (Celery), Redis, PostgreSQL 16 e serviço de IA. Passo a passo, variáveis, backups e rotação de segredos em `docs/DEPLOY.md`.
+
 ## 7. Requisitos de qualidade
 
 | Atributo | Objetivo |

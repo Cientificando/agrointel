@@ -28,6 +28,7 @@ Cada decisão estrutural fica registada aqui antes de entrar no código. Estados
 | ADR-015 | Pagamentos por porta `PaymentProvider`; Multicaixa Express só com interface até haver documentação oficial | Aceite | 05-12-2026 |
 | ADR-016 | Score agrícola por scorecard explicável, determinístico e versionado; API de parceiros com chave e consentimento | Aceite | 05-12-2026 |
 | ADR-017 | Endpoint USSD genérico no formato dos agregadores comuns, sem estado no servidor além da sessão | Aceite | 05-12-2026 |
+| ADR-018 | Produção numa VPS com Docker Compose: Caddy (HTTPS automático), gunicorn, Celery worker e beat, Redis, PostgreSQL 16 e serviço de IA | Aceite | 05-12-2026 |
 
 ## ADR-001 · Monólito modular em Django
 
@@ -130,4 +131,10 @@ Cada decisão estrutural fica registada aqui antes de entrar no código. Estados
 **Contexto.** O USSD chega através de um agregador ligado aos operadores. Ainda não está escolhido o agregador, mas os mais comuns usam o mesmo padrão de pedido e resposta.
 **Decisão.** `POST /webhooks/ussd/` recebe um formulário (`application/x-www-form-urlencoded`) com `sessionId`, `serviceCode`, `phoneNumber` e `text`, em que `text` acumula as escolhas do utilizador separadas por `*` (vazio no primeiro ecrã). A resposta é `text/plain` e começa por `CON ` (continua a sessão) ou `END ` (termina), com no máximo 182 caracteres. O pedido tem de trazer o token partilhado `USSD_TOKEN` no cabeçalho `X-USSD-Token` ou, se o agregador não permitir cabeçalhos, no parâmetro `token` do URL configurado. A máquina de estados é pura (o estado é o próprio `text`); o servidor só guarda a sessão para não duplicar a colheita registada. O utilizador é identificado pelo telefone. Existe um simulador em `/ussd/simulador/` para a equipa.
 **Consequências.** Mudar de agregador exige, no máximo, um adaptador fino do formato de pedido. As mensagens ficam limitadas e curtas por desenho.
+
+## ADR-018 · Topologia de produção
+
+**Contexto.** O AG-02 §6 prevê contentores atrás de um proxy HTTPS. A equipa é pequena e o primeiro ambiente de produção é uma VPS.
+**Decisão.** `docker-compose.prod.yml` com sete serviços: `caddy` (HTTPS automático com Let's Encrypt, serve `/static/` e as fotografias públicas dos anúncios), `web` (gunicorn), `worker` e `beat` (Celery), `redis`, `db` (PostgreSQL 16) e `ai` (serviço de IA, só na rede interna). Logs em JSON no stdout (`python-json-logger`), Sentry opcional por `SENTRY_DSN` sem dados pessoais, `pg_dump` diário com retenção de 30 dias (`scripts/backup.sh`). As fotografias de diagnóstico e as exportações ficam privadas.
+**Consequências.** Deploy reprodutível numa só máquina; a passagem para PostgreSQL gerido ou para vários nós (AG-02 §6) muda só a composição e as variáveis de ambiente.
 

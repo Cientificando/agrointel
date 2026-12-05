@@ -1,0 +1,26 @@
+# HTTPS automático (Let's Encrypt) para o domínio em DOMAIN (ADR-018).
+{$DOMAIN} {
+	encode zstd gzip
+
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+
+	# Só as fotografias dos anúncios são públicas; diagnósticos e exportações nunca são servidos aqui.
+	handle /media/listings/* {
+		root * /srv
+		file_server
+	}
+	handle /media/* {
+		respond "Não encontrado" 404
+	}
+
+	reverse_proxy web:8000
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+}

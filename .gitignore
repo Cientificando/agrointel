@@ -18,3 +18,6 @@ htmlcov/
 schema.yml
 private/
 .test-private/
+.env.prod
+backups/
+models/

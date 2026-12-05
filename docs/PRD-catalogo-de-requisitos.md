@@ -97,6 +97,8 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-08.5 | Documentação OpenAPI sempre atualizada | Esquema gerado sem avisos no CI |
 | PRD-08.6 | Funcionalidades de F2/F3 atrás de feature flags desligadas por omissão (ADR-011) | Com a flag desligada, o endpoint devolve 404 |
 | PRD-08.7 | Eventos de domínio só disparam depois do commit da transação | Num rollback, nenhum subscritor é chamado |
+| PRD-08.9 | Configuração de produção sem avisos de segurança | `manage.py check --deploy` com `config.settings.prod` não devolve avisos |
+| PRD-08.10 | Composição de produção válida (web, worker, beat, redis, db, ai, caddy) | `docker compose -f docker-compose.prod.yml config` valida (quando há Docker) |
 | PRD-08.8 | Nenhuma cadeia de interface fica fora de `gettext`; `pt` completo; `umb`, `kmb` e `kg` preparados com `.po` vazios (sem tradução automática, AG-04 §2) | Nenhum texto visível nos templates fora de `translate`/`blocktranslate`; `makemessages` não encontra cadeias novas face ao `.po` de `pt` |
 
 ## PRD-13 · Assistente agronómico
