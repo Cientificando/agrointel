@@ -6,3 +6,6 @@ drf-spectacular==0.30.0
 django-filter==25.1
 django-environ==0.14.0
 Pillow==12.3.0
+# F1 · Assíncrono (ADR-012)
+celery[redis]==5.7.0
+redis==8.1.0

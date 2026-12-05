@@ -157,6 +157,15 @@ SPECTACULAR_SETTINGS = {
 
 DIAGNOSIS_SERVICE_URL = env("DIAGNOSIS_SERVICE_URL", default="")
 
+# Celery (ADR-012). Sem Redis (Windows, testes) as tarefas correm em modo eager,
+# no próprio processo. Em produção o prod.py desliga o modo eager.
+CELERY_BROKER_URL = env("REDIS_URL", default="redis://localhost:6379/0")
+CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=True)
+CELERY_TASK_EAGER_PROPAGATES = False
+CELERY_TASK_ACKS_LATE = True
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE: dict = {}
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

@@ -16,6 +16,9 @@ CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 # HSTS preload é um compromisso difícil de reverter: só depois de o domínio final estar estável.
 SILENCED_SYSTEM_CHECKS = ["security.W021"]
 
+# ADR-012: em produção as tarefas vão para o Redis e correm no worker.
+CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=False)
+
 # AG-05 §5: Argon2 em produção (os hashes PBKDF2 existentes continuam válidos).
 PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",

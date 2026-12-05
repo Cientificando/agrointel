@@ -76,3 +76,21 @@ def plot(farm):
 def auth(client: APIClient, user: User) -> APIClient:
     client.force_authenticate(user=user)
     return client
+
+
+@pytest.fixture
+def flags(db):
+    """ADR-011: liga feature flags num teste (`flags("payments", "orders_full")`)."""
+    from apps.core.models import FeatureFlag
+
+    def _enable(*keys: str) -> None:
+        for key in keys:
+            FeatureFlag.objects.update_or_create(key=key, defaults={"is_active": True})
+
+    return _enable
+
+
+@pytest.fixture
+def oncommit(django_capture_on_commit_callbacks):
+    """Executa os callbacks `on_commit` (eventos de domínio, PRD-08.7) dentro do teste."""
+    return lambda: django_capture_on_commit_callbacks(execute=True)

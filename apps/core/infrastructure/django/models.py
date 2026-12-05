@@ -33,3 +33,19 @@ class TrackedModel(TimeStampedModel):
 
     class Meta(TimeStampedModel.Meta):
         abstract = True
+
+
+class FeatureFlag(TimeStampedModel):
+    """Liga ou desliga uma funcionalidade de F2/F3 sem novo deploy (ADR-011)."""
+
+    key = models.SlugField("chave", max_length=48, unique=True)
+    is_active = models.BooleanField("ativa", default=False)
+    description = models.CharField("descrição", max_length=200, blank=True)
+
+    class Meta(TimeStampedModel.Meta):
+        verbose_name = "funcionalidade (flag)"
+        verbose_name_plural = "funcionalidades (flags)"
+        ordering = ("key",)
+
+    def __str__(self) -> str:
+        return f"{self.key} ({'ativa' if self.is_active else 'desligada'})"

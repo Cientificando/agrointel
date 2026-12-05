@@ -16,7 +16,7 @@ Todos os canais usam uma única API e um único núcleo de dados. O sistema é u
 | Canais | Web (Django), App Flutter offline, Bot WhatsApp, USSD/SMS, App do agente | Interação com cada tipo de utilizador |
 | API | Django REST Framework, `/api/v1`, JWT, OpenAPI | Contrato único para todos os canais |
 | Domínio | Apps Django por contexto (AG-01) | Regras de negócio |
-| Assíncrono | Celery + Redis | Alertas, notificações, sincronização, relatórios |
+| Assíncrono | Celery + Redis (modo eager em desenvolvimento, ADR-012) | Alertas, notificações, sincronização, relatórios |
 | Inteligência | Serviço IA (FastAPI) | Classificação de imagens, assistente com RAG |
 | Dados | PostgreSQL + PostGIS, pgvector, armazenamento de objetos (S3/MinIO), Redis | Persistência, geometria, embeddings, ficheiros, cache |
 | Integrações | Open-Meteo, Multicaixa Express, WhatsApp Cloud API, operador SMS/USSD, bancos parceiros | Serviços externos |
@@ -39,7 +39,12 @@ Todos os canais usam uma única API e um único núcleo de dados. O sistema é u
 4. Conflitos: vence o `updated_at` mais recente por registo; eliminações usam marcação lógica (`deleted_at`).
 5. O servidor devolve um novo cursor; o cliente marca as operações como confirmadas.
 
-## 4. Fluxos críticos
+## 4. Eventos e funcionalidades por fase
+
+- Os eventos de domínio (AG-01 §4) são publicados com `publish(event)` e entregues aos subscritores só depois do commit da transação (`transaction.on_commit`).
+- As funcionalidades de F2 e F3 estão construídas mas escondidas por feature flags desligadas por omissão (ADR-011); com a flag desligada, o endpoint devolve 404.
+
+## 5. Fluxos críticos
 
 **Diagnóstico.** Foto → upload para armazenamento → registo `Diagnosis` → tarefa assíncrona chama o Serviço IA → confiança ≥ limiar e praga conhecida: resultado automático; caso contrário, fila do técnico → notificação ao produtor.
 
@@ -47,7 +52,7 @@ Todos os canais usam uma única API e um único núcleo de dados. O sistema é u
 
 **Venda.** Anúncio → proposta → aceitação → encomenda → (fase 2) pagamento por Multicaixa Express → entrega → avaliação mútua.
 
-## 5. Ambientes e implantação
+## 6. Ambientes e implantação
 
 | Ambiente | Base de dados | Infraestrutura |
 | --- | --- | --- |
@@ -57,7 +62,7 @@ Todos os canais usam uma única API e um único núcleo de dados. O sistema é u
 
 Implantação por GitHub Actions: testes → imagem Docker → staging automático → produção com aprovação manual.
 
-## 6. Requisitos de qualidade
+## 7. Requisitos de qualidade
 
 | Atributo | Objetivo |
 | --- | --- |

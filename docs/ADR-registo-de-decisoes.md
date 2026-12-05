@@ -21,6 +21,8 @@ Cada decisão estrutural fica registada aqui antes de entrar no código. Estados
 | ADR-008 | Alertas por regras determinísticas, não por modelo | Aceite | 29-11-2026 |
 | ADR-009 | Login por telefone em vez de email | Aceite | 29-11-2026 |
 | ADR-010 | SQLite em desenvolvimento local, PostgreSQL em staging e produção | Aceite | 29-11-2026 |
+| ADR-011 | Construção antecipada de F2/F3 atrás de feature flags | Aceite | 05-12-2026 |
+| ADR-012 | Celery + Redis, com modo eager em desenvolvimento e testes | Aceite | 05-12-2026 |
 
 ## ADR-001 · Monólito modular em Django
 
@@ -81,3 +83,15 @@ Cada decisão estrutural fica registada aqui antes de entrar no código. Estados
 **Contexto.** Máquinas de desenvolvimento modestas, em Windows, sem Docker obrigatório.
 **Decisão.** SQLite por omissão em local; PostgreSQL em staging e produção, configurado por `DATABASE_URL`.
 **Consequências.** O CI corre os testes também contra PostgreSQL para apanhar diferenças de comportamento.
+
+## ADR-011 · Construção antecipada atrás de feature flags
+
+**Contexto.** O AG-07 define gates de lançamento (piloto, retenção, comprador âncora, primeiro crédito). A equipa quer o código de F2 e F3 pronto antes desses gates, sem o expor aos utilizadores.
+**Decisão.** Construir tudo agora, mas lançar por fases: cada funcionalidade de F2/F3 fica atrás de um `FeatureFlag` (`apps/core`) desligado por omissão. Com a flag desligada, os endpoints e ecrãs devolvem 404. As flags ligam-se no painel de gestão, uma a uma, quando o gate correspondente for cumprido.
+**Consequências.** O lançamento continua a seguir o AG-07; o código fica testado (as flags ligam-se por fixture nos testes). Há uma consulta extra à base de dados por pedido a endpoints com flag, aceitável no volume atual.
+
+## ADR-012 · Celery + Redis, modo eager em desenvolvimento
+
+**Contexto.** Notificações, alertas, exportações e sincronização precisam de trabalho assíncrono (AG-02 §1). O Redis não corre nativamente no Windows, onde a equipa desenvolve (ADR-010).
+**Decisão.** Celery 5 com Redis como broker (`REDIS_URL`). Em desenvolvimento e testes, `CELERY_TASK_ALWAYS_EAGER=True`: as tarefas correm no próprio processo, sem Redis. Em produção, worker e beat correm em contentores Linux. As tarefas são idempotentes e recebem o ID do objeto, nunca o objeto. Os eventos de domínio (AG-01 §4) usam um despachante simples em `apps/core` (`publish`/`subscribe`), chamado em `transaction.on_commit`; não se usa Kafka nem outro broker de eventos.
+**Consequências.** O ambiente local continua a correr só com Python. Comportamentos que dependem de concorrência real entre workers só se observam em staging.

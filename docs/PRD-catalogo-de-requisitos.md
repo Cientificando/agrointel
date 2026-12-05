@@ -88,3 +88,5 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-08.3 | Cobertura ≥ 85% em domínio e serviços | Relatório de cobertura no CI |
 | PRD-08.4 | Interface e mensagens de erro em português | Revisão de cadeias de texto |
 | PRD-08.5 | Documentação OpenAPI sempre atualizada | Esquema gerado sem avisos no CI |
+| PRD-08.6 | Funcionalidades de F2/F3 atrás de feature flags desligadas por omissão (ADR-011) | Com a flag desligada, o endpoint devolve 404 |
+| PRD-08.7 | Eventos de domínio só disparam depois do commit da transação | Num rollback, nenhum subscritor é chamado |
