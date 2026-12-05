@@ -177,6 +177,8 @@ SPECTACULAR_SETTINGS = {
         "DataSourceEnum": "apps.core.domain.enums.DataSource.choices",
         "PriceSourceEnum": "apps.prices.domain.enums.PriceSource.choices",
         "LoanStatusEnum": "apps.finance.domain.enums.LoanStatus.choices",
+        "PolicyStatusEnum": "apps.finance.domain.enums.PolicyStatus.choices",
+        "ClaimStatusEnum": "apps.finance.domain.enums.ClaimStatus.choices",
     },
     "TITLE": "AgroIntel API",
     "DESCRIPTION": "API da plataforma AgroIntel — o sistema operativo do produtor angolano.",
@@ -227,6 +229,7 @@ CELERY_BEAT_SCHEDULE: dict = {
     # AG-02 §5: alertas climáticos de 6 em 6 horas.
     "climate-weather-alerts": {"task": "climate.evaluate_weather_alerts", "schedule": 6 * 60 * 60},
     "purge-expired-exports": {"task": "sync.purge_expired_exports", "schedule": 24 * 60 * 60},
+    "check-insurance-policies": {"task": "finance.check_insurance_policies", "schedule": 24 * 60 * 60},
 }
 
 # Clima (F1.2): Open-Meteo, gratuito e sem chave.

@@ -10,6 +10,7 @@ from apps.climate.domain.ports import Forecast, HourlyPoint, WeatherProvider
 from apps.core.infrastructure.http import Transport, request_json
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
+OPEN_METEO_ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 
 
 class WeatherUnavailable(Exception):
@@ -21,6 +22,7 @@ class FakeWeatherProvider:
 
     scenario: ClassVar[Forecast | None] = None
     calls: ClassVar[int] = 0
+    daily_rain_mm: ClassVar[float] = 3.0  # série Fake de chuva observada (F3.3)
 
     def forecast(self, latitude: float, longitude: float) -> Forecast:
         FakeWeatherProvider.calls += 1
@@ -39,9 +41,13 @@ class FakeWeatherProvider:
         daily = tuple((date(2027, 1, 1 + d), 28.0) for d in range(3))
         return Forecast(latitude=latitude, longitude=longitude, hourly=hourly, daily_max_c=daily)
 
+    def rainfall(self, latitude: float, longitude: float, start: date, end: date) -> list[tuple[date, float]]:
+        days = (end - start).days + 1
+        return [(date.fromordinal(start.toordinal() + i), FakeWeatherProvider.daily_rain_mm) for i in range(days)]
+
     @classmethod
     def reset(cls) -> None:
-        cls.scenario, cls.calls = None, 0
+        cls.scenario, cls.calls, cls.daily_rain_mm = None, 0, 3.0
 
 
 class OpenMeteoProvider:
@@ -83,6 +89,41 @@ class OpenMeteoProvider:
         except (KeyError, TypeError, ValueError) as exc:
             raise WeatherUnavailable("Resposta do Open-Meteo em formato inesperado.") from exc
         return Forecast(latitude=latitude, longitude=longitude, hourly=hourly, daily_max_c=daily)
+
+
+class OpenMeteoArchive:
+    """Chuva diária observada pelo arquivo do Open-Meteo (`precipitation_sum`), fuso Africa/Luanda."""
+
+    def __init__(self, transport: Transport = request_json) -> None:
+        self.transport = transport
+
+    def rainfall(self, latitude: float, longitude: float, start: date, end: date) -> list[tuple[date, float]]:
+        params = {
+            "latitude": latitude,
+            "longitude": longitude,
+            "start_date": start.isoformat(),
+            "end_date": end.isoformat(),
+            "daily": "precipitation_sum",
+            "timezone": "Africa/Luanda",
+        }
+        status, body = self.transport("GET", OPEN_METEO_ARCHIVE_URL, params=params)
+        if status != 200 or not isinstance(body, dict):
+            raise WeatherUnavailable(f"Open-Meteo (arquivo) respondeu HTTP {status}.")
+        try:
+            daily = body["daily"]
+            return [
+                (date.fromisoformat(d), float(mm or 0))
+                for d, mm in zip(daily["time"], daily["precipitation_sum"], strict=True)
+            ]
+        except (KeyError, TypeError, ValueError) as exc:
+            raise WeatherUnavailable("Resposta do arquivo do Open-Meteo em formato inesperado.") from exc
+
+
+def get_rainfall_history():
+    """Fake em testes e desenvolvimento sem rede; arquivo Open-Meteo quando WEATHER_PROVIDER é o real."""
+    if settings.WEATHER_PROVIDER.endswith("FakeWeatherProvider"):
+        return FakeWeatherProvider()
+    return OpenMeteoArchive()
 
 
 def get_weather_provider() -> WeatherProvider:

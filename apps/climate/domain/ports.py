@@ -24,3 +24,10 @@ class Forecast:
 @runtime_checkable
 class WeatherProvider(Protocol):
     def forecast(self, latitude: float, longitude: float) -> Forecast: ...
+
+
+@runtime_checkable
+class RainfallHistory(Protocol):
+    """Chuva diária observada (mm) entre duas datas, inclusive (F3.3)."""
+
+    def rainfall(self, latitude: float, longitude: float, start: date, end: date) -> list[tuple[date, float]]: ...

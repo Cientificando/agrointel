@@ -187,3 +187,9 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-19.4 | Cada acesso de um parceiro fica registado | F | `AccessLog` com instituição, chave, produtor, recurso e resultado; o produtor vê o histórico |
 | PRD-19.5 | Pedido de crédito: produtor → instituição parceira → decisão da instituição (aprovado/recusado, com motivo); a AgroIntel nunca concede crédito (AG-00 §6) | F | Só a chave da instituição destinatária decide; produtor, equipa ou outra instituição não conseguem decidir |
 
+## PRD-20 · Seguro paramétrico de clima (flag `insurance`)
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-20.1 | Produto definido pelo parceiro (janela, chuva de referência, défice de gatilho, indemnização, taxa de prémio); cotação e apólice; verificação automática do gatilho com a chuva observada; ao disparar, cria um pedido de indemnização para o parceiro decidir | F | Testado com séries meteorológicas Fake: défice acima do gatilho cria um pedido; chuva normal não cria nenhum |
+

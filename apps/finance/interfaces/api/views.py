@@ -9,16 +9,27 @@ from rest_framework.views import APIView
 
 from apps.core.domain import flags
 from apps.core.interfaces.api.permissions import IsOwner, flag_required
-from apps.finance.application import loans, services
+from apps.finance.application import insurance, loans, services
 from apps.finance.domain.enums import PartnerScope
-from apps.finance.infrastructure.django.models import LoanApplication
+from apps.finance.infrastructure.django.models import (
+    InsuranceClaim,
+    InsurancePolicy,
+    InsuranceProduct,
+    LoanApplication,
+)
 
 from .authentication import PartnerKeyAuthentication, scope_required
 from .serializers import (
     AccessSerializer,
+    ClaimDecisionSerializer,
     DecisionSerializer,
+    InsuranceClaimSerializer,
+    InsurancePolicySerializer,
+    InsuranceProductSerializer,
     LoanApplicationSerializer,
     PartnerLoanSerializer,
+    QuoteRequestSerializer,
+    QuoteSerializer,
     ScoreSerializer,
 )
 
@@ -112,3 +123,79 @@ class PartnerLoanViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         except LoanApplication.DoesNotExist as exc:
             raise NotFound() from exc
         return Response(self.get_serializer(application).data)
+
+
+# ---------- F3.3 · seguro paramétrico (flag `insurance`, PRD-20.1) ----------
+
+INSURANCE_FLAG = flag_required(flags.INSURANCE)
+
+
+class InsuranceProductViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    """Produtos disponíveis e cotação, para o produtor."""
+
+    serializer_class = InsuranceProductSerializer
+    permission_classes = [INSURANCE_FLAG, permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return InsuranceProduct.objects.filter(is_active=True)
+
+    @extend_schema(request=QuoteRequestSerializer, responses={200: QuoteSerializer})
+    @action(detail=False, methods=["post"])
+    def quote(self, request):
+        payload = QuoteRequestSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        product = get_object_or_404(InsuranceProduct, pk=payload.validated_data["product"], is_active=True)
+        return Response(QuoteSerializer(insurance.quote(product, payload.validated_data["insured_amount_kz"])).data)
+
+
+class InsurancePolicyViewSet(
+    mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+):
+    serializer_class = InsurancePolicySerializer
+    permission_classes = [INSURANCE_FLAG, permissions.IsAuthenticated, IsOwner]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # geração do esquema OpenAPI
+            return InsurancePolicy.objects.none()
+        return InsurancePolicy.objects.filter(farmer=self.request.user).select_related("claim")
+
+    def perform_create(self, serializer):
+        serializer.instance = insurance.buy_policy(farmer=self.request.user, **serializer.validated_data)
+
+
+class PartnerInsuranceProductViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, viewsets.GenericViewSet):
+    """O parceiro segurador define os seus produtos (chave com escopo `insurance`)."""
+
+    serializer_class = InsuranceProductSerializer
+    authentication_classes = [PartnerKeyAuthentication]
+    permission_classes = [INSURANCE_FLAG, scope_required(PartnerScope.INSURANCE.value)]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # geração do esquema OpenAPI
+            return InsuranceProduct.objects.none()
+        return InsuranceProduct.objects.filter(partner_id=self.request.auth.organization_id)
+
+    def perform_create(self, serializer):
+        serializer.instance = insurance.create_product(key=self.request.auth, **serializer.validated_data)
+
+
+class PartnerClaimViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    serializer_class = InsuranceClaimSerializer
+    authentication_classes = [PartnerKeyAuthentication]
+    permission_classes = [INSURANCE_FLAG, scope_required(PartnerScope.INSURANCE.value)]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # geração do esquema OpenAPI
+            return InsuranceClaim.objects.none()
+        return insurance.claims_for(self.request.auth)
+
+    @extend_schema(request=ClaimDecisionSerializer, responses={200: InsuranceClaimSerializer})
+    @action(detail=True, methods=["post"])
+    def decide(self, request, pk=None):
+        payload = ClaimDecisionSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        try:
+            claim = insurance.decide_claim(key=request.auth, claim_id=pk, **payload.validated_data)
+        except InsuranceClaim.DoesNotExist as exc:
+            raise NotFound() from exc
+        return Response(self.get_serializer(claim).data)
