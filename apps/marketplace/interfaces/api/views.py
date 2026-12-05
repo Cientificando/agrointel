@@ -4,12 +4,13 @@ from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from apps.core.interfaces.api.permissions import IsOwnerOrReadOnly
+from apps.core.domain import flags
+from apps.core.interfaces.api.permissions import IsOwnerOrReadOnly, flag_required
 from apps.marketplace.application import services
-from apps.marketplace.domain.enums import ListingStatus
+from apps.marketplace.domain.enums import ListingStatus, OrderStatus
 from apps.marketplace.infrastructure.django.models import Listing, Offer, Order
 
-from .serializers import ListingSerializer, OfferSerializer, OrderSerializer
+from .serializers import ListingSerializer, OfferSerializer, OrderReviewSerializer, OrderSerializer
 
 
 class ListingViewSet(viewsets.ModelViewSet):
@@ -70,6 +71,9 @@ class OfferViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.Retrie
         return Response(self.get_serializer(offer).data)
 
 
+ORDERS_FULL = [flag_required(flags.ORDERS_FULL), permissions.IsAuthenticated]
+
+
 class OrderViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = OrderSerializer
     filterset_fields = ("status",)
@@ -79,3 +83,35 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
             return Order.objects.none()
         user = self.request.user
         return Order.objects.filter(Q(seller=user) | Q(buyer=user))
+
+    # ---------- F2.1 (flag `orders_full`, PRD-07.5 e PRD-07.8) ----------
+
+    def _transition(self, request, target: str):
+        order = services.change_order_status(self.get_object(), by_user=request.user, target=target)
+        return Response(OrderSerializer(order).data)
+
+    @extend_schema(request=None, responses={200: OrderSerializer})
+    @action(detail=True, methods=["post"], permission_classes=ORDERS_FULL)
+    def ship(self, request, pk=None):
+        """Vendedor: confirmada → em transporte."""
+        return self._transition(request, OrderStatus.IN_TRANSIT.value)
+
+    @extend_schema(request=None, responses={200: OrderSerializer})
+    @action(detail=True, methods=["post"], permission_classes=ORDERS_FULL)
+    def deliver(self, request, pk=None):
+        """Comprador: em transporte → entregue."""
+        return self._transition(request, OrderStatus.DELIVERED.value)
+
+    @extend_schema(request=None, responses={200: OrderSerializer})
+    @action(detail=True, methods=["post"], permission_classes=ORDERS_FULL)
+    def cancel(self, request, pk=None):
+        """Qualquer das partes, enquanto confirmada; devolve a quantidade ao anúncio."""
+        return self._transition(request, OrderStatus.CANCELLED.value)
+
+    @extend_schema(request=OrderReviewSerializer, responses={201: OrderReviewSerializer})
+    @action(detail=True, methods=["post"], permission_classes=ORDERS_FULL)
+    def review(self, request, pk=None):
+        payload = OrderReviewSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        review = services.review_order(self.get_object(), author=request.user, **payload.validated_data)
+        return Response(OrderReviewSerializer(review).data, status=status.HTTP_201_CREATED)

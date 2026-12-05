@@ -81,3 +81,23 @@ class Order(TimeStampedModel):
     @property
     def total_kz(self):
         return self.quantity * self.unit_price_kz
+
+
+class Review(TimeStampedModel):
+    """Avaliação mútua depois da entrega (PRD-07.5)."""
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="reviews")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reviews_given")
+    target = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reviews_received")
+    rating = models.PositiveSmallIntegerField("avaliação")
+    comment = models.CharField("comentário", max_length=500, blank=True)
+
+    class Meta(TimeStampedModel.Meta):
+        verbose_name = "avaliação"
+        verbose_name_plural = "avaliações"
+        constraints = [
+            models.UniqueConstraint(fields=["order", "author"], name="one_review_per_party"),
+            models.CheckConstraint(
+                condition=models.Q(rating__gte=1) & models.Q(rating__lte=5), name="review_rating_1_5"
+            ),
+        ]

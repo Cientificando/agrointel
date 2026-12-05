@@ -62,6 +62,8 @@ Os contextos comunicam por serviços de aplicação e eventos de domínio, nunca
 - **RD-07.** Num anúncio de procura o dono é o comprador; num anúncio de venda o dono é o vendedor.
 - **RD-08.** Um diagnóstico com confiança abaixo do limiar ou sem praga no catálogo fica "a aguardar técnico" e não mostra tratamentos.
 - **RD-09.** Um parceiro só lê dados individuais de um produtor com consentimento ativo para esse âmbito.
+- **RD-10.** Encomenda (F2): o vendedor marca "em transporte"; o comprador confirma a entrega; qualquer das partes cancela enquanto está confirmada. Cancelar devolve a quantidade ao anúncio.
+- **RD-11.** Avaliação (`Review`): uma por parte e por encomenda, de 1 a 5, só depois da entrega.
 
 ## 4. Eventos de domínio
 

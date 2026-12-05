@@ -33,8 +33,8 @@ Ruff, formatação, mypy, migrações e OpenAPI verdes; pytest: 60 testes, cober
 | F1.7 · Serviço de IA | Feito | PRD-04.7, PRD-04.8 |  cca0c54 |
 | F1.8 · Web do produtor e da equipa | Feito | PRD-16.1–16.3 |  2c35391 |
 | F1.9 · Bot WhatsApp | Feito | PRD-17.1–17.3 |  8b70dc2 |
-| F1.10 · App Flutter do produtor | Feito | PRD-18.1–18.3 | |
-| F2.1 · Encomendas completas e reputação | Por fazer | PRD-07.5, 07.7, 07.8 | |
+| F1.10 · App Flutter do produtor | Feito | PRD-18.1–18.3 |  659b768 |
+| F2.1 · Encomendas completas e reputação | Feito | PRD-07.5, 07.7, 07.8 | |
 | F2.2 · Pagamentos | Por fazer | PRD-09.1–09.3, PRD-07.6 | |
 | F2.3 · Rastreabilidade | Por fazer | PRD-10.1, 10.2 | |
 | F2.4 · Planos Pro e Business | Por fazer | PRD-11.1, 11.2 | |

@@ -4,8 +4,17 @@
 <p><a href="{% url 'web:market' %}">← {% translate "Mercado" %}</a></p>
 <h1>{% translate "Encomendas" %}</h1>
 <div class="table-wrap"><table>
-<thead><tr><th>{% translate "Anúncio" %}</th><th>{% translate "Vendedor" %}</th><th>{% translate "Comprador" %}</th><th>{% translate "Quantidade" %}</th><th>{% translate "Total" %}</th><th>{% translate "Estado" %}</th></tr></thead>
-<tbody>{% for o in orders %}<tr><td>{{ o.offer.listing.title }}</td><td>{{ o.seller.full_name }}</td><td>{{ o.buyer.full_name }}</td><td class="num">{{ o.quantity|num }} {{ o.get_unit_display }}</td><td class="num">{{ o.total_kz|num:2 }} Kz</td><td>{% include "components/status_tag.html" with status=o.status label=o.get_status_display %}</td></tr>
+<thead><tr><th>{% translate "Anúncio" %}</th><th>{% translate "Vendedor" %}</th><th>{% translate "Comprador" %}</th><th>{% translate "Quantidade" %}</th><th>{% translate "Total" %}</th><th>{% translate "Estado" %}</th>{% if orders_full %}<th>{% translate "Ações" %}</th>{% endif %}</tr></thead>
+<tbody>{% for o in orders %}<tr><td>{{ o.offer.listing.title }}</td><td>{{ o.seller.full_name }}</td><td>{{ o.buyer.full_name }}</td><td class="num">{{ o.quantity|num }} {{ o.get_unit_display }}</td><td class="num">{{ o.total_kz|num:2 }} Kz</td><td>{% include "components/status_tag.html" with status=o.status label=o.get_status_display %}</td>
+{% if orders_full %}<td>
+  {% if o.status == "confirmed" and o.seller_id == user.id %}<form method="post" action="{% url 'web:order-action' o.pk 'transporte' %}">{% csrf_token %}<button class="btn btn-secondary btn-small">{% translate "Enviar" %}</button></form>{% endif %}
+  {% if o.status == "in_transit" and o.buyer_id == user.id %}<form method="post" action="{% url 'web:order-action' o.pk 'entregue' %}">{% csrf_token %}<button class="btn btn-primary btn-small">{% translate "Confirmar entrega" %}</button></form>{% endif %}
+  {% if o.status == "confirmed" %}<form method="post" action="{% url 'web:order-action' o.pk 'cancelar' %}">{% csrf_token %}<button class="btn btn-text btn-small">{% translate "Cancelar" %}</button></form>{% endif %}
+  {% if o.status == "delivered" %}<form method="post" action="{% url 'web:order-action' o.pk 'avaliar' %}">{% csrf_token %}
+    <label for="nota-{{ o.pk }}">{% translate "Avaliação (1 a 5)" %}</label>
+    <select id="nota-{{ o.pk }}" name="rating">{% for n in "54321" %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select>
+    <button class="btn btn-text btn-small">{% translate "Avaliar" %}</button></form>{% endif %}
+</td>{% endif %}</tr>
 {% empty %}<tr><td colspan="6" class="muted">{% translate "Sem encomendas." %}</td></tr>{% endfor %}</tbody>
 </table></div>
 {% endblock %}

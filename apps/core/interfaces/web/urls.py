@@ -36,6 +36,7 @@ urlpatterns = [
     path("mercado/meus/", market.my_listings, name="my-listings"),
     path("mercado/encomendas/", market.orders, name="orders"),
     path("mercado/propostas/<uuid:pk>/<str:decision>/", market.offer_decision, name="offer-decision"),
+    path("mercado/encomendas/<uuid:pk>/<str:action>/", market.order_action, name="order-action"),
     path("mercado/<uuid:pk>/", market.listing_detail, name="listing-detail"),
     path("precos/", prices.prices, name="prices"),
     path("assistente/", advisory.assistant, name="assistant"),

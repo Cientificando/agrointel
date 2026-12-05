@@ -80,8 +80,10 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-07.2 | Feed público com filtros (tipo, província, cultura) e pesquisa | M | Anónimo lê anúncios ativos; não vê fechados por omissão |
 | PRD-07.3 | Propostas; proibido propor ao próprio anúncio | M | Proposta própria devolve 400 |
 | PRD-07.4 | Aceitar proposta cria encomenda e atualiza quantidade (RD-06, RD-07) | M | Quantidade a zero fecha anúncio e recusa pendentes |
-| PRD-07.5 | Avaliação mútua após encomenda (1 a 5) | S | Segunda avaliação da mesma parte recusada |
-| PRD-07.6 | Pagamento por Multicaixa Express | F | — |
+| PRD-07.5 | Avaliação mútua após encomenda (1 a 5), uma por parte, só depois de entregue (flag `orders_full`) | S | Segunda avaliação da mesma parte recusada; avaliação antes de `delivered` recusada |
+| PRD-07.6 | Pagamento por Multicaixa Express (flag `payments`) | F | Encomenda paga por `PaymentIntent` confirmado pelo webhook do fornecedor |
+| PRD-07.7 | Reputação = média das avaliações recebidas e número de encomendas entregues, visível no anúncio (flag `orders_full`) | F | O anúncio mostra média e entregas do anunciante |
+| PRD-07.8 | Transições de encomenda: `confirmed → in_transit → delivered` e `confirmed → cancelled`, com regras de quem as faz (flag `orders_full`) | F | Transição inválida ou feita pela parte errada devolve 400 com `code` |
 
 ## PRD-08 · Não funcionais
 

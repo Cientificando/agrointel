@@ -19,3 +19,10 @@ class OfferAccepted(DomainEvent):
     quantity: str
     unit: str
     unit_price_kz: str
+
+
+@dataclass(frozen=True)
+class OrderDelivered(DomainEvent):
+    order_id: str
+    seller_id: str
+    buyer_id: str

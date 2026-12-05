@@ -7,13 +7,15 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
+from apps.core.application.flags import is_enabled
+from apps.core.domain import flags
 from apps.core.domain.errors import DomainError
-from apps.core.interfaces.web.decorators import add_domain_error, profile_required
+from apps.core.interfaces.web.decorators import add_domain_error, flag_required, profile_required
 from apps.core.interfaces.web.navigation import MARKET
 from apps.farms.models import Crop
 from apps.geo.models import Province
 from apps.marketplace.application import services
-from apps.marketplace.domain.enums import ListingKind, ListingStatus, OfferStatus, Unit
+from apps.marketplace.domain.enums import ListingKind, ListingStatus, OfferStatus, OrderStatus, Unit
 from apps.marketplace.models import Listing, Offer, Order
 
 
@@ -84,6 +86,9 @@ def listing_detail(request, pk):
             messages.info(request, _("Proposta enviada ao anunciante."))
             return redirect("web:listing-detail", listing.pk)
     offers = listing.offers.select_related("author") if is_owner else listing.offers.filter(author=request.user)
+    if is_enabled(flags.ORDERS_FULL):
+        rep = services.reputation(listing.owner_id)
+        listing.reputation = _reputation_text(rep)  # type: ignore[attr-defined]
     return render(
         request,
         "marketplace/listing_detail.html",
@@ -130,4 +135,46 @@ def orders(request):
     qs = Order.objects.filter(Q(seller=request.user) | Q(buyer=request.user)).select_related(
         "offer__listing", "seller", "buyer"
     )
-    return render(request, "marketplace/orders.html", {"orders": qs})
+    return render(request, "marketplace/orders.html", {"orders": qs, "orders_full": is_enabled(flags.ORDERS_FULL)})
+
+
+def _reputation_text(rep: dict) -> str:
+    if rep["average"] is None:
+        return _("Sem avaliações · %(n)s encomendas entregues") % {"n": rep["delivered_orders"]}
+    return _("★ %(avg)s (%(reviews)s avaliações) · %(n)s encomendas entregues") % {
+        "avg": str(rep["average"]).replace(".", ","),
+        "reviews": rep["reviews"],
+        "n": rep["delivered_orders"],
+    }
+
+
+ORDER_ACTIONS = {
+    "transporte": OrderStatus.IN_TRANSIT,
+    "entregue": OrderStatus.DELIVERED,
+    "cancelar": OrderStatus.CANCELLED,
+}
+
+
+@require_POST
+@flag_required(flags.ORDERS_FULL)
+@profile_required(MARKET, "mercado")
+def order_action(request, pk, action):
+    """F2.1: mudar o estado ou avaliar uma encomenda (RD-10, RD-11)."""
+    order = get_object_or_404(Order.objects.filter(Q(seller=request.user) | Q(buyer=request.user)), pk=pk)
+    try:
+        if action == "avaliar":
+            services.review_order(
+                order,
+                author=request.user,
+                rating=int(request.POST.get("rating", 0) or 0),
+                comment=request.POST.get("comment", "")[:500],
+            )
+            messages.info(request, _("Obrigado pela avaliação."))
+        elif action in ORDER_ACTIONS:
+            services.change_order_status(order, by_user=request.user, target=ORDER_ACTIONS[action].value)
+            messages.info(request, _("Encomenda atualizada."))
+        else:
+            raise Http404
+    except DomainError as exc:
+        messages.error(request, exc.message)
+    return redirect("web:orders")
