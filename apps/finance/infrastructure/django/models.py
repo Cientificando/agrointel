@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 
 from apps.core.infrastructure.django.models import TimeStampedModel
+from apps.finance.domain.enums import LoanStatus
 
 
 class PartnerApiKey(TimeStampedModel):
@@ -39,3 +40,30 @@ class AccessLog(TimeStampedModel):
     class Meta(TimeStampedModel.Meta):
         verbose_name = "acesso de parceiro"
         verbose_name_plural = "acessos de parceiros"
+
+
+class LoanApplication(TimeStampedModel):
+    """Pedido de crédito a um parceiro licenciado (PRD-19.5). A AgroIntel não decide."""
+
+    farmer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="loan_applications")
+    partner = models.ForeignKey("accounts.Organization", on_delete=models.PROTECT, related_name="loan_applications")
+    amount_kz = models.DecimalField("valor pedido (Kz)", max_digits=16, decimal_places=2)
+    purpose = models.CharField("finalidade", max_length=255)
+    status = models.CharField("estado", max_length=16, choices=LoanStatus.choices(), default=LoanStatus.SUBMITTED.value)
+    decision_reason = models.CharField("motivo da decisão", max_length=500, blank=True)
+    decided_at = models.DateTimeField("decidido em", null=True, blank=True)
+    decided_by_key = models.ForeignKey(
+        PartnerApiKey, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+
+    class Meta(TimeStampedModel.Meta):
+        verbose_name = "pedido de crédito"
+        verbose_name_plural = "pedidos de crédito"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(status__in=LoanStatus.values()), name="loan_status_valid"),
+            models.CheckConstraint(condition=models.Q(amount_kz__gt=0), name="loan_amount_positive"),
+        ]
+
+    @property
+    def owner_id(self):
+        return self.farmer_id

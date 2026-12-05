@@ -176,6 +176,7 @@ SPECTACULAR_SETTINGS = {
         "ActivityKindEnum": "apps.seasons.domain.enums.ActivityKind.choices",
         "DataSourceEnum": "apps.core.domain.enums.DataSource.choices",
         "PriceSourceEnum": "apps.prices.domain.enums.PriceSource.choices",
+        "LoanStatusEnum": "apps.finance.domain.enums.LoanStatus.choices",
     },
     "TITLE": "AgroIntel API",
     "DESCRIPTION": "API da plataforma AgroIntel — o sistema operativo do produtor angolano.",

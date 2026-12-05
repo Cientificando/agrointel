@@ -185,4 +185,5 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-19.2 | O score é determinístico e versionado (`score_version`), calculado só com dados de produção e comércio | F | Os mesmos dados e versão dão o mesmo score; nenhum atributo pessoal protegido entra no cálculo |
 | PRD-19.3 | O score (0–1000) vem com as razões principais em português | F | A soma dos pontos das razões explica ≥ 80% da pontuação |
 | PRD-19.4 | Cada acesso de um parceiro fica registado | F | `AccessLog` com instituição, chave, produtor, recurso e resultado; o produtor vê o histórico |
+| PRD-19.5 | Pedido de crédito: produtor → instituição parceira → decisão da instituição (aprovado/recusado, com motivo); a AgroIntel nunca concede crédito (AG-00 §6) | F | Só a chave da instituição destinatária decide; produtor, equipa ou outra instituição não conseguem decidir |
 
