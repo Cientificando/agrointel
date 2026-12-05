@@ -137,3 +137,11 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-17.2 | Comandos `PRECO <cultura>`, `ALERTAS`, `AJUDA` e imagem → diagnóstico; número desconhecido recebe instrução de registo | M | Respostas verificadas pelo gateway Fake |
 | PRD-17.3 | Idempotência por ID da mensagem | M | A mesma mensagem entregue duas vezes gera uma só resposta |
 
+## PRD-18 · App do produtor (Flutter)
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-18.1 | Uma campanha criada sem rede aparece no servidor depois de sincronizar | M | Teste de integração do motor de sincronização com servidor simulado |
+| PRD-18.2 | Código sem avisos de análise estática | M | `flutter analyze` sem avisos |
+| PRD-18.3 | Ecrãs principais cobertos por testes de widgets | M | `flutter test` com testes de Entrar, barra inferior, Campo, Diagnóstico, Mercado e Conta |
+
