@@ -83,6 +83,7 @@ Django templates + HTMX 2 (alojado em `static/vendor/`), fonte Inter alojada em 
 - Suporte a leitores de ecrã (rótulos semânticos em Flutter e ARIA na web).
 - Tamanho de letra do sistema respeitado até 200%.
 - Preparado para tradução (i18n) desde o início: nenhuma cadeia de texto no código.
+- Implementação (F3.7): gettext ativo com `pt-pt` como língua de origem; `umb` (Umbundu), `kmb` (Kimbundu) e `kg` (Kikongo) têm ficheiros `.po` vazios em `locale/`, à espera de tradução validada por falantes nativos. As mensagens de `DomainError` são extraídas pelo `makemessages` do projeto (palavras-chave `DomainError` e `RateLimited`) e traduzidas na fronteira (API e web).
 
 ## 7. Desempenho
 

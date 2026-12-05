@@ -7,6 +7,7 @@ desenvolvimento). Nunca colocar segredos neste ficheiro.
 from datetime import timedelta
 from pathlib import Path
 
+import django.conf.locale
 import environ
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -113,6 +114,20 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "pt-pt"
+# F3.7 (PRD-08.8): português como origem; línguas nacionais preparadas, sem tradução automática (AG-04 §2).
+LANGUAGES = [
+    ("pt-pt", "Português"),
+    ("umb", "Umbundu"),
+    ("kmb", "Kimbundu"),
+    ("kg", "Kikongo"),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+_EXTRA_LANG_INFO = {
+    "umb": {"bidi": False, "code": "umb", "name": "Umbundu", "name_local": "Umbundu"},
+    "kmb": {"bidi": False, "code": "kmb", "name": "Kimbundu", "name_local": "Kimbundu"},
+    "kg": {"bidi": False, "code": "kg", "name": "Kikongo", "name_local": "Kikongo"},
+}
+django.conf.locale.LANG_INFO.update(_EXTRA_LANG_INFO)
 TIME_ZONE = "Africa/Luanda"
 USE_I18N = True
 USE_TZ = True

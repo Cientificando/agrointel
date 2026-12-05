@@ -1,0 +1,10 @@
+# AgroIntel — traduções para kmb (F3.7, PRD-08.8).
+# Ficheiro preparado e vazio de propósito: as traduções têm de ser feitas e validadas por
+# falantes nativos (AG-04 §2). Não usar tradução automática.
+msgid ""
+msgstr ""
+"Project-Id-Version: AgroIntel 1.0.0\n"
+"Language: kmb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"

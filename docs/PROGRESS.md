@@ -45,8 +45,8 @@ Ruff, formatação, mypy, migrações e OpenAPI verdes; pytest: 60 testes, cober
 | F3.3 · Seguro paramétrico de clima | Feito | PRD-20.1 |  e90b4fc |
 | F3.4 · Logística | Feito | PRD-21.1, 21.2 |  f60adee |
 | F3.5 · Compras agregadas de insumos | Feito | PRD-21.3 |  40d6767 |
-| F3.6 · USSD | Feito | PRD-22.1, 22.2 | |
-| F3.7 · Internacionalização | Por fazer | PRD-08.8 | |
+| F3.6 · USSD | Feito | PRD-22.1, 22.2 |  85a2b16 |
+| F3.7 · Internacionalização | Feito | PRD-08.8 | |
 | F3.8 · Produção | Por fazer | PRD-08.9, 08.10 | |
 
 Estados: Por fazer · Em curso · Feito · Bloqueado.

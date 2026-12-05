@@ -42,6 +42,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements/*.txt
+      - run: sudo apt-get update && sudo apt-get install -y gettext  # F3.7: makemessages (PRD-08.8)
       - run: pip install -r requirements/dev.txt
       - run: pytest --cov --cov-report=term --cov-fail-under=85
 

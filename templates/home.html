@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AgroIntel · Inteligência para quem cultiva</title>
+  <title>AgroIntel · {% translate "Inteligência para quem cultiva" %}</title>
   <link rel="icon" href="{% static 'brand/agrointel-simbolo.svg' %}">
   <link rel="stylesheet" href="{% static 'brand/tokens.css' %}">
   <style>
@@ -32,13 +32,13 @@
     <nav><a href="{% url 'web:login' %}">{% translate "Entrar" %}</a><a href="{% url 'web:register' %}">{% translate "Criar conta" %}</a><a href="/api/docs/">API</a></nav>
   </header>
   <main>
-    <h1>Inteligência para quem cultiva.</h1>
-    <p class="lead">A AgroIntel liga o produtor angolano ao conhecimento, ao mercado e ao financiamento, a partir do histórico real de cada exploração.</p>
+    <h1>{% translate "Inteligência para quem cultiva." %}</h1>
+    <p class="lead">{% translate "A AgroIntel liga o produtor angolano ao conhecimento, ao mercado e ao financiamento, a partir do histórico real de cada exploração." %}</p>
     <div class="grid">
-      <div class="card"><b>Produzir</b><span>Caderno de campo, diagnóstico por imagem e alertas.</span></div>
-      <div class="card"><b>Vender</b><span>Preços de referência e marketplace com encomendas.</span></div>
-      <div class="card"><b>Financiar</b><span>Score agrícola e crédito com parceiros (fase 3).</span></div>
-      <div class="card"><b>Movimentar</b><span>Insumos agregados e frete por rota (fase 3).</span></div>
+      <div class="card"><b>{% translate "Produzir" %}</b><span>{% translate "Caderno de campo, diagnóstico por imagem e alertas." %}</span></div>
+      <div class="card"><b>{% translate "Vender" %}</b><span>{% translate "Preços de referência e marketplace com encomendas." %}</span></div>
+      <div class="card"><b>{% translate "Financiar" %}</b><span>{% translate "Score agrícola e crédito com parceiros (fase 3)." %}</span></div>
+      <div class="card"><b>{% translate "Movimentar" %}</b><span>{% translate "Insumos agregados e frete por rota (fase 3)." %}</span></div>
     </div>
     <div class="actions">
       <a class="btn primary" href="{% url 'web:register' %}">{% translate "Criar conta" %}</a>

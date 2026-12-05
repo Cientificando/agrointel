@@ -4,7 +4,7 @@
 <h1>{% translate "Lote" %} <span class="num">{{ lot.code }}</span></h1>
 <section class="card">
   <p><strong>{% translate "Produto" %}:</strong> {{ lot.crop }}</p>
-  <p><strong>{% translate "Origem" %}:</strong> {{ lot.province }}, Angola</p>
+  <p><strong>{% translate "Origem" %}:</strong> {{ lot.province }}, {% translate "Angola" %}</p>
   <p><strong>{% translate "Colheita" %}:</strong> {{ lot.harvest_month|date:"F \d\e Y" }}</p>
   <p><strong>{% translate "Produtor" %}:</strong> {{ lot.producer }}</p>
 </section>

@@ -6,6 +6,7 @@ from functools import wraps
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
+from django.utils.translation import gettext
 
 from apps.core.application.flags import is_enabled
 
@@ -45,4 +46,4 @@ def flag_required(key: str) -> Callable:
 
 def add_domain_error(form, exc) -> None:
     """PRD-16.2: a mensagem do DomainError aparece no formulário, em português."""
-    form.add_error(None, exc.message)
+    form.add_error(None, gettext(exc.message))
