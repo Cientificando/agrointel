@@ -147,3 +147,11 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-18.2 | Código sem avisos de análise estática | M | `flutter analyze` sem avisos |
 | PRD-18.3 | Ecrãs principais cobertos por testes de widgets | M | `flutter test` com testes de Entrar, barra inferior, Campo, Diagnóstico, Mercado e Conta |
 
+## PRD-09 · Pagamentos (flag `payments`)
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-09.1 | Criação de pagamento idempotente por chave do cliente | F | A mesma chave devolve o mesmo `PaymentIntent`; nunca há dois pagamentos confirmados para a mesma encomenda |
+| PRD-09.2 | O webhook de confirmação valida a assinatura e é idempotente | F | Assinatura inválida → 403; o mesmo evento duas vezes não altera nada |
+| PRD-09.3 | O valor pago tem de coincidir com o total da encomenda | F | Valor diferente → pagamento `failed` com motivo `amount_mismatch` |
+

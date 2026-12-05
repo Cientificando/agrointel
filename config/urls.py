@@ -8,6 +8,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from apps.accounts.interfaces.api.views import ThrottledTokenObtainPairView
 from apps.core.interfaces.views import health
 from apps.messaging.interfaces.webhooks.whatsapp import WhatsAppWebhookView
+from apps.payments.interfaces.webhooks.views import PaymentWebhookView
 
 admin.site.site_header = "AgroIntel · Administração"
 admin.site.site_title = "AgroIntel"
@@ -28,12 +29,14 @@ api_v1: list[URLPattern | URLResolver] = [
     path("sync/", include("apps.sync.interfaces.api.urls")),
     path("exports/", include("apps.sync.interfaces.api.export_urls")),
     path("advisory/", include("apps.advisory.interfaces.api.urls")),
+    path("payments/", include("apps.payments.interfaces.api.urls")),
 ]
 
 urlpatterns = [
     path("", include("apps.core.interfaces.web.urls")),
     path("health/", health, name="health"),
     path("webhooks/whatsapp/", WhatsAppWebhookView.as_view(), name="whatsapp-webhook"),
+    path("webhooks/payments/<str:provider>/", PaymentWebhookView.as_view(), name="payment-webhook"),
     path("admin/", admin.site.urls),
     path("api/v1/", include(api_v1)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),

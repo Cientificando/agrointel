@@ -25,6 +25,7 @@ Cada decisão estrutural fica registada aqui antes de entrar no código. Estados
 | ADR-012 | Celery + Redis, com modo eager em desenvolvimento e testes | Aceite | 05-12-2026 |
 | ADR-013 | Recuperação do assistente por palavras-chave (BM25) e texto integral em PostgreSQL; pgvector preparado | Aceite | 05-12-2026 |
 | ADR-014 | Serviço de IA com FastAPI, ONNX no servidor, TFLite na app e token partilhado | Aceite | 05-12-2026 |
+| ADR-015 | Pagamentos por porta `PaymentProvider`; Multicaixa Express só com interface até haver documentação oficial | Aceite | 05-12-2026 |
 
 ## ADR-001 · Monólito modular em Django
 
@@ -109,4 +110,10 @@ Cada decisão estrutural fica registada aqui antes de entrar no código. Estados
 **Contexto.** O ADR-006 separa o serviço de IA. É preciso escolher o formato do modelo no servidor e proteger o serviço, que fica na rede interna mas não deve aceitar pedidos de qualquer origem.
 **Decisão.** `services/ai` é uma aplicação FastAPI com `POST /predict` (multipart `image`, `crop`) e `GET /health`. O treino (transferência de aprendizagem com MobileNetV3 ou EfficientNet-B0, em `training/`, para o Google Colab) exporta dois formatos: ONNX, servido com `onnxruntime` pelo `OnnxModel`, e TFLite, para a app (diagnóstico offline, fase posterior). A entrada do modelo é RGB 224 × 224 em `float32` no intervalo 0–255 (o pré-processamento fica dentro do modelo). Os rótulos vêm de `labels.txt` ao lado do modelo, com os códigos do catálogo de pragas. Todos os pedidos a `/predict` exigem `Authorization: Bearer <AI_SERVICE_TOKEN>`; sem token configurado no serviço, `/predict` recusa tudo. O `FakeModel` (determinístico pelo hash da imagem) existe só para testes.
 **Consequências.** O servidor não precisa de TensorFlow. Nenhuma métrica é declarada até haver um conjunto de validação angolano (AG-04 §4); um modelo novo só entra se superar o atual nesse conjunto.
+
+## ADR-015 · Pagamentos atrás de uma porta, sem protocolo inventado
+
+**Contexto.** O AG-07 prevê pagamentos por Multicaixa Express na F2. A especificação técnica do integrador e as credenciais ainda não foram fornecidas; inventar o protocolo seria um risco financeiro e de segurança.
+**Decisão.** O módulo `payments` define a porta `PaymentProvider` (`start` e `parse_webhook`). O `FakePaymentProvider` simula o ciclo completo, com webhook assinado por HMAC, para desenvolvimento e testes. O `MulticaixaExpressProvider` existe só com a interface e a configuração (`MCX_*`); os seus métodos levantam `NotConfigured` até o Diano fornecer a documentação oficial e as credenciais. Cada `PaymentIntent` tem uma chave de idempotência; o webhook verifica a assinatura, é idempotente por ID do evento e recusa valores diferentes do total da encomenda.
+**Consequências.** O fluxo de pagamento fica testado de ponta a ponta com o Fake. A ativação real exige implementar o adaptador a partir da documentação oficial, sem mudar o domínio nem a API.
 

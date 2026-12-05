@@ -48,6 +48,7 @@ LOCAL_APPS = [
     "apps.climate",
     "apps.sync",
     "apps.advisory",
+    "apps.payments",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -204,6 +205,12 @@ SMS_SENDER = env("SMS_SENDER", default="AgroIntel")
 ADVISORY_RETRIEVER = env("ADVISORY_RETRIEVER", default="apps.advisory.infrastructure.retrievers.KeywordRetriever")
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", default="")
 ANTHROPIC_MODEL = env("ANTHROPIC_MODEL", default="claude-opus-5-5")
+
+# Pagamentos (F2.2, ADR-015). "fake" simula o fornecedor; "multicaixa" só com documentação oficial.
+PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", default="fake")
+PAYMENTS_WEBHOOK_SECRET = env("PAYMENTS_WEBHOOK_SECRET", default="")
+MCX_API_URL = env("MCX_API_URL", default="")
+MCX_MERCHANT_ID = env("MCX_MERCHANT_ID", default="")
 
 # Celery (ADR-012). Sem Redis (Windows, testes) as tarefas correm em modo eager,
 # no próprio processo. Em produção o prod.py desliga o modo eager.

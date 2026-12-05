@@ -19,3 +19,5 @@ SMS_HTTP_URL = ""
 WEATHER_PROVIDER = "apps.climate.infrastructure.weather.FakeWeatherProvider"
 PRIVATE_STORAGE_ROOT = str(BASE_DIR / ".test-private")  # noqa: F405
 ANTHROPIC_API_KEY = ""
+PAYMENT_PROVIDER = "fake"
+PAYMENTS_WEBHOOK_SECRET = "segredo-de-teste-pagamentos"
