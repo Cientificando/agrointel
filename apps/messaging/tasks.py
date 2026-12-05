@@ -14,3 +14,11 @@ def deliver_notification(notification_id: str) -> str:
     if notification.status == NotificationStatus.FAILED and should_retry(notification.attempts):
         deliver_notification.apply_async((notification_id,), countdown=retry_delay(notification.attempts))
     return notification.status
+
+
+@shared_task(name="messaging.process_inbound")
+def process_inbound(inbound_id: str) -> str:
+    """F1.9: responde a uma mensagem recebida no WhatsApp (idempotente)."""
+    from apps.messaging.application import bot
+
+    return bot.process(inbound_id).reply[:60]

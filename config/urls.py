@@ -7,6 +7,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 
 from apps.accounts.interfaces.api.views import ThrottledTokenObtainPairView
 from apps.core.interfaces.views import health
+from apps.messaging.interfaces.webhooks.whatsapp import WhatsAppWebhookView
 
 admin.site.site_header = "AgroIntel · Administração"
 admin.site.site_title = "AgroIntel"
@@ -32,6 +33,7 @@ api_v1: list[URLPattern | URLResolver] = [
 urlpatterns = [
     path("", include("apps.core.interfaces.web.urls")),
     path("health/", health, name="health"),
+    path("webhooks/whatsapp/", WhatsAppWebhookView.as_view(), name="whatsapp-webhook"),
     path("admin/", admin.site.urls),
     path("api/v1/", include(api_v1)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),

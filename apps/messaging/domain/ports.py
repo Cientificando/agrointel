@@ -17,3 +17,10 @@ class NotificationGateway(Protocol):
 @runtime_checkable
 class SmsGateway(Protocol):
     def send_sms(self, *, to: str, text: str) -> str: ...
+
+
+@runtime_checkable
+class MediaDownloader(Protocol):
+    def download(self, media_id: str) -> tuple[bytes, str]:
+        """Devolve (conteúdo, tipo MIME) do ficheiro enviado pelo utilizador."""
+        ...

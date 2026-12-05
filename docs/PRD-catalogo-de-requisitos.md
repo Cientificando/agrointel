@@ -129,3 +129,11 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-16.2 | Formulários com erros de domínio mostram a mensagem do `DomainError` | M | A mensagem em português aparece no próprio formulário |
 | PRD-16.3 | Sem dependências de CDN | M | Nenhum `script`, `link` ou `img` aponta para outro domínio; htmx e Inter alojados em `static/` |
 
+## PRD-17 · Bot WhatsApp
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-17.1 | O webhook valida a assinatura `X-Hub-Signature-256` com `WHATSAPP_APP_SECRET` e o pedido de verificação `hub.challenge` | M | Assinatura inválida ou ausente → 403; token de verificação errado → 403 |
+| PRD-17.2 | Comandos `PRECO <cultura>`, `ALERTAS`, `AJUDA` e imagem → diagnóstico; número desconhecido recebe instrução de registo | M | Respostas verificadas pelo gateway Fake |
+| PRD-17.3 | Idempotência por ID da mensagem | M | A mesma mensagem entregue duas vezes gera uma só resposta |
+

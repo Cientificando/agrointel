@@ -61,6 +61,10 @@ Barra inferior com cinco destinos: **Início** (alertas e tarefas do dia), **Cam
 | Cartão de anúncio | Foto, título, quantidade, preço/unidade, província | Preço em Kz com unidade |
 | Indicador de sincronização | Guardado localmente, A sincronizar, Sincronizado, Erro | Sempre visível na barra superior |
 
+### Bot WhatsApp (F1.9)
+
+Webhook `POST /webhooks/whatsapp/` (verificação `GET` com `hub.challenge`; assinatura `X-Hub-Signature-256`). O utilizador é identificado pelo telefone. Comandos em texto: `PRECO <cultura>` (resumo dos últimos 30 dias na província do utilizador), `ALERTAS`, `AJUDA`; uma fotografia enviada cria um diagnóstico. Um número desconhecido recebe a instrução de registo.
+
 ### Implementação web (F1.8)
 
 Django templates + HTMX 2 (alojado em `static/vendor/`), fonte Inter alojada em `static/fonts/` (sem CDN), tokens do AG-08 em `static/brand/tokens.css` e componentes em `templates/components/` (botão, campo, cartão de campanha, etiqueta de estado, alerta, cartão de anúncio, indicador de estado). Ecrãs: entrar, registar e OTP; início; explorações → parcelas → campanhas; diagnóstico e fila do técnico; mercado (feed com filtros, anúncio, propostas, encomendas); preços; assistente; notificações; conta, consentimentos e exportação. A navegação depende do perfil (AG-05 §4). Os números usam espaço como separador de milhares e vírgula decimal (filtro `num`).

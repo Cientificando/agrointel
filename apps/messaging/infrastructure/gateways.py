@@ -8,7 +8,7 @@ from django.conf import settings
 from django.utils.module_loading import import_string
 
 from apps.core.infrastructure.http import Transport, request_json
-from apps.messaging.domain.ports import GatewayError, NotificationGateway, SmsGateway
+from apps.messaging.domain.ports import GatewayError, MediaDownloader, NotificationGateway, SmsGateway
 
 logger = logging.getLogger(__name__)
 
@@ -123,3 +123,42 @@ def get_sms_gateway() -> SmsGateway:
     if settings.SMS_HTTP_URL and settings.SMS_HTTP_TOKEN:
         return HttpSmsGateway(url=settings.SMS_HTTP_URL, token=settings.SMS_HTTP_TOKEN, sender=settings.SMS_SENDER)
     return FakeSmsGateway()
+
+
+class FakeMediaDownloader:
+    """Testes: devolve o ficheiro registado em `files[media_id]`."""
+
+    files: ClassVar[dict[str, tuple[bytes, str]]] = {}
+
+    def download(self, media_id: str) -> tuple[bytes, str]:
+        if media_id not in self.files:
+            raise GatewayError("Ficheiro de media inexistente.")
+        return self.files[media_id]
+
+
+class GraphMediaDownloader:
+    """Media do WhatsApp Cloud: obtém o URL do ficheiro e descarrega-o com o token."""
+
+    def __init__(
+        self, *, token: str, api_version: str = "v21.0", transport: Transport = request_json, fetch=None
+    ) -> None:
+        from apps.core.infrastructure.http import request_bytes
+
+        self.token, self.api_version, self.transport = token, api_version, transport
+        self.fetch = fetch or request_bytes
+
+    def download(self, media_id: str) -> tuple[bytes, str]:
+        auth = {"Authorization": f"Bearer {self.token}"}
+        status, meta = self.transport("GET", f"https://graph.facebook.com/{self.api_version}/{media_id}", headers=auth)
+        if status != 200 or not isinstance(meta, dict) or "url" not in meta:
+            raise GatewayError(f"WhatsApp respondeu HTTP {status} ao pedir a media.")
+        code, content = self.fetch(meta["url"], headers=auth)
+        if code != 200:
+            raise GatewayError(f"WhatsApp respondeu HTTP {code} ao descarregar a media.")
+        return content, str(meta.get("mime_type", "application/octet-stream"))
+
+
+def get_media_downloader() -> MediaDownloader:
+    if settings.WHATSAPP_TOKEN:
+        return GraphMediaDownloader(token=settings.WHATSAPP_TOKEN, api_version=settings.WHATSAPP_API_VERSION)
+    return FakeMediaDownloader()

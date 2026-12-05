@@ -54,3 +54,17 @@ def _parse(body: bytes) -> Any:
         return json.loads(body)
     except ValueError:
         return None
+
+
+def request_bytes(
+    url: str, *, headers: dict[str, str] | None = None, timeout: float = 20.0, max_bytes: int = 10 * 1024 * 1024
+) -> tuple[int, bytes]:
+    """GET binário (ex.: ficheiros de media). Corta em `max_bytes` + 1 para o chamador poder recusar."""
+    if not url.startswith(("http://", "https://")):
+        raise ValueError("Só são permitidos URLs http(s).")
+    request = urllib.request.Request(url, headers=headers or {}, method="GET")  # noqa: S310
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 - esquema validado acima
+            return response.status, response.read(max_bytes + 1)
+    except urllib.error.HTTPError as exc:
+        return exc.code, b""

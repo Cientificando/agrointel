@@ -52,3 +52,22 @@ class NotificationPreference(TimeStampedModel):
     class Meta(TimeStampedModel.Meta):
         verbose_name = "preferência de notificação"
         verbose_name_plural = "preferências de notificação"
+
+
+class InboundMessage(TimeStampedModel):
+    """Mensagem recebida no WhatsApp. O ID do fornecedor garante a idempotência (PRD-17.3)."""
+
+    provider_message_id = models.CharField("ID no fornecedor", max_length=128, unique=True)
+    phone = models.CharField("telefone", max_length=16)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    message_type = models.CharField("tipo", max_length=16)
+    text = models.TextField("texto", blank=True)
+    media_id = models.CharField("media", max_length=128, blank=True)
+    reply = models.TextField("resposta", blank=True)
+    processed_at = models.DateTimeField("processada em", null=True, blank=True)
+
+    class Meta(TimeStampedModel.Meta):
+        verbose_name = "mensagem recebida"
+        verbose_name_plural = "mensagens recebidas"

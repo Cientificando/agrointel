@@ -191,6 +191,11 @@ NOTIFICATION_GATEWAY = env(
 WHATSAPP_TOKEN = env("WHATSAPP_TOKEN", default="")
 WHATSAPP_PHONE_ID = env("WHATSAPP_PHONE_ID", default="")
 WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", default="v21.0")
+# Bot (F1.9): segredo da app Meta para validar X-Hub-Signature-256 e token de verificação do webhook.
+WHATSAPP_APP_SECRET = env("WHATSAPP_APP_SECRET", default="")
+WHATSAPP_VERIFY_TOKEN = env("WHATSAPP_VERIFY_TOKEN", default="")
+# Endereço público da web, usado em mensagens (ex.: instrução de registo).
+SITE_URL = env("SITE_URL", default="http://127.0.0.1:8000")
 SMS_HTTP_URL = env("SMS_HTTP_URL", default="")
 SMS_HTTP_TOKEN = env("SMS_HTTP_TOKEN", default="")
 SMS_SENDER = env("SMS_SENDER", default="AgroIntel")
