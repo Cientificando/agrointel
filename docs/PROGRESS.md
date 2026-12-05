@@ -1,0 +1,56 @@
+# Progresso da construção (F1 a F3)
+
+Registo vivo da execução do `CLAUDE.md`. Atualizado no fim de cada incremento.
+Para retomar uma sessão interrompida: `continua a partir do docs/PROGRESS.md` (último "Feito" + `git log`).
+
+## Ambiente verificado (05-12-2026)
+
+| Ferramenta | Resultado |
+| --- | --- |
+| git | 2.55.0.windows.3 |
+| Python | 3.12.0 (`.venv`) |
+| Docker | CLI 29.6.2 instalado; daemon **não está a correr** → testes só em SQLite |
+| Flutter | 3.47.0 estável (Dart 3.13.0) |
+| Redis | **não instalado** → Celery em modo eager |
+| PostgreSQL (`psql`) | **não instalado** |
+| Identidade git | Diano C. Budimbo Já · email confirmado |
+
+## Linha de base (antes da F1)
+
+Ruff, formatação, mypy, migrações e OpenAPI verdes; pytest: 60 testes, cobertura 93,03%.
+
+## Incrementos
+
+| Incremento | Estado | Requisitos | Commit |
+| --- | --- | --- | --- |
+| F1.0 · Feature flags, eventos e Celery | Por fazer | PRD-08.6, PRD-08.7 | |
+| F1.1 · Mensagens e notificações | Por fazer | PRD-14.1–14.3, PRD-04.5 | |
+| F1.2 · Clima e alertas | Por fazer | PRD-05.1–05.4 | |
+| F1.3 · Municípios | Por fazer | PRD-02.4 | |
+| F1.4 · Sincronização offline | Por fazer | PRD-03.8, PRD-15.1–15.4 | |
+| F1.5 · OTP e exportação de dados | Por fazer | PRD-01.4, PRD-01.7 | |
+| F1.6 · Assistente agronómico | Por fazer | PRD-13.1–13.4 | |
+| F1.7 · Serviço de IA | Por fazer | PRD-04.7, PRD-04.8 | |
+| F1.8 · Web do produtor e da equipa | Por fazer | PRD-16.1–16.3 | |
+| F1.9 · Bot WhatsApp | Por fazer | PRD-17.1–17.3 | |
+| F1.10 · App Flutter do produtor | Por fazer | PRD-18.1–18.3 | |
+| F2.1 · Encomendas completas e reputação | Por fazer | PRD-07.5, 07.7, 07.8 | |
+| F2.2 · Pagamentos | Por fazer | PRD-09.1–09.3, PRD-07.6 | |
+| F2.3 · Rastreabilidade | Por fazer | PRD-10.1, 10.2 | |
+| F2.4 · Planos Pro e Business | Por fazer | PRD-11.1, 11.2 | |
+| F2.5 · Preços das transações | Por fazer | PRD-06.3 | |
+| F2.6 · Painéis | Por fazer | PRD-12.1, 12.2 | |
+| F3.1 · Score agrícola | Por fazer | PRD-19.1–19.4 | |
+| F3.2 · Pedidos de crédito | Por fazer | PRD-19.5 | |
+| F3.3 · Seguro paramétrico de clima | Por fazer | PRD-20.1 | |
+| F3.4 · Logística | Por fazer | PRD-21.1, 21.2 | |
+| F3.5 · Compras agregadas de insumos | Por fazer | PRD-21.3 | |
+| F3.6 · USSD | Por fazer | PRD-22.1, 22.2 | |
+| F3.7 · Internacionalização | Por fazer | PRD-08.8 | |
+| F3.8 · Produção | Por fazer | PRD-08.9, 08.10 | |
+
+Estados: Por fazer · Em curso · Feito · Bloqueado.
+
+## Notas e pendências
+
+- Testes em PostgreSQL não correm localmente enquanto o Docker Desktop estiver parado (o CI corre-os).
