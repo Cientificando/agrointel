@@ -28,7 +28,7 @@ Ruff, formatação, mypy, migrações e OpenAPI verdes; pytest: 60 testes, cober
 | F1.2 · Clima e alertas | Feito | PRD-05.1–05.4 |  66c18bd |
 | F1.3 · Municípios | Feito | PRD-02.4 |  27de7ed |
 | F1.4 · Sincronização offline | Feito | PRD-03.8, PRD-15.1–15.4 |  c3b6e56 |
-| F1.5 · OTP e exportação de dados | Feito | PRD-01.4, PRD-01.7 |  5d00a50 |
+| F1.5 · OTP e exportação de dados | Feito | PRD-01.4, PRD-01.7 |  5d00a50, b21932a |
 | F1.6 · Assistente agronómico | Feito | PRD-13.1–13.4 |  92bbbf5 |
 | F1.7 · Serviço de IA | Feito | PRD-04.7, PRD-04.8 |  cca0c54 |
 | F1.8 · Web do produtor e da equipa | Feito | PRD-16.1–16.3 |  2c35391 |
@@ -46,11 +46,23 @@ Ruff, formatação, mypy, migrações e OpenAPI verdes; pytest: 60 testes, cober
 | F3.4 · Logística | Feito | PRD-21.1, 21.2 |  f60adee |
 | F3.5 · Compras agregadas de insumos | Feito | PRD-21.3 |  40d6767 |
 | F3.6 · USSD | Feito | PRD-22.1, 22.2 |  85a2b16 |
-| F3.7 · Internacionalização | Feito | PRD-08.8 |  3bd764e |
+| F3.7 · Internacionalização | Feito (parcial) | PRD-08.8 |  3bd764e |
 | F3.8 · Produção | Feito | PRD-08.9, 08.10 |  736e41b |
 
 Estados: Por fazer · Em curso · Feito · Bloqueado.
 
+## Extras
+
+| Item | Commit |
+| --- | --- |
+| `seed_demo` (CLAUDE.md §9) | ed5bd07 |
+| Documentação final v1.1, README, CHANGELOG 1.0.0 | (este commit) |
+
 ## Notas e pendências
 
-- Testes em PostgreSQL não correm localmente enquanto o Docker Desktop estiver parado (o CI corre-os).
+- **F1.5:** o commit `5d00a50` entrou com o portão `ruff format` a falhar num ficheiro de settings; `b21932a` repôs todos os portões verdes (sem reescrever o histórico).
+- **F3.1:** o commit `0bbc2d0` foi criado pela sessão anterior à retoma desta sessão.
+- **F3.7 (parcial):** o GNU gettext (`xgettext`, `msgmerge`) não está instalado nesta máquina e a instalação automática dos binários foi recusada pelo controlo de segurança do Claude Code. Falta gerar `locale/pt_PT/LC_MESSAGES/django.po` com `python manage.py makemessages -l pt_PT` e fazer commit; o teste `test_makemessages_finds_no_new_strings_prd_08_8` fica ignorado até lá (o CI já instala o gettext). A auditoria dos templates (nenhum texto fora de `translate`) corre e passa.
+- **PostgreSQL:** os testes só correram em SQLite; o Docker Desktop está instalado mas parado (o CI corre-os em PostgreSQL 16).
+- **Windows com acentos no caminho:** `flutter analyze` e `build_runner` (AOT) falham com caminhos não-ASCII; ver `mobile/LEIA-ME.md` (`subst` e `--force-jit`).
+- Conteúdo que não foi inventado e tem de ser fornecido: lista oficial de municípios (`data/LEIA-ME.md`), tratamentos validados por agrónomo, base de conhecimento do assistente, protocolo da Multicaixa Express, preços dos planos, traduções das línguas nacionais e o modelo de IA treinado.

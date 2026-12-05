@@ -2,7 +2,7 @@
 code: PRD
 title: Catálogo de Requisitos
 subtitle: Requisitos funcionais e não funcionais com critérios de aceitação
-version: 1.0
+version: 1.1
 ---
 
 # PRD · Catálogo de Requisitos

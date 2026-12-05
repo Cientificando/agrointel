@@ -2,7 +2,7 @@
 code: AG-05
 title: Segurança, Dados & Governação
 subtitle: Propriedade dos dados, consentimento, acessos e proteção
-version: 1.0
+version: 1.1
 ---
 
 # AG-05 · Segurança, Dados & Governação

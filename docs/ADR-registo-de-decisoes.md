@@ -2,7 +2,7 @@
 code: ADR
 title: Registo de Decisões
 subtitle: Decisões de arquitetura, contexto e consequências
-version: 1.0
+version: 1.1
 ---
 
 # ADR · Registo de Decisões

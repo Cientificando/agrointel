@@ -2,7 +2,7 @@
 code: AG-02
 title: Arquitetura de Sistema
 subtitle: Canais, serviços, dados e integrações
-version: 1.0
+version: 1.1
 ---
 
 # AG-02 · Arquitetura de Sistema

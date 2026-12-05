@@ -2,7 +2,7 @@
 code: AG-04
 title: Arquitetura de Inteligência
 subtitle: Diagnóstico por imagem, assistente agronómico e alertas
-version: 1.0
+version: 1.1
 ---
 
 # AG-04 · Arquitetura de Inteligência

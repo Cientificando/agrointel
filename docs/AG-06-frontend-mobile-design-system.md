@@ -2,7 +2,7 @@
 code: AG-06
 title: Frontend, Mobile & Design System
 subtitle: Interfaces para o campo, o escritório e o telemóvel básico
-version: 1.0
+version: 1.1
 ---
 
 # AG-06 · Frontend, Mobile & Design System

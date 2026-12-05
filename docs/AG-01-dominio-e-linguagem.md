@@ -2,7 +2,7 @@
 code: AG-01
 title: Domínio Agrícola & Linguagem Ubíqua
 subtitle: O vocabulário único partilhado por produto, código e campo
-version: 1.0
+version: 1.1
 ---
 
 # AG-01 · Domínio Agrícola & Linguagem Ubíqua

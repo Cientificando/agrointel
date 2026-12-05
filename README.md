@@ -8,7 +8,7 @@
 
 A AgroIntel liga o produtor ao conhecimento, ao mercado e ao financiamento a partir do histórico real de cada exploração. Este repositório contém a **API e o painel de gestão** (Django), implementados segundo a [Documentação Oficial](docs/00-INDICE.md).
 
-**Estado:** Fase 0 · Fundação (incrementos F0.1 a F0.6 da [TAD-001](docs/TAD-001-baseline-tecnica.md)).
+**Estado:** v1.0.0 — F1 (Produzir), F2 (Vender) e F3 (Financiar e Movimentar) construídas. As funcionalidades de F2 e F3 estão atrás de feature flags desligadas e ligam-se no painel quando cada gate do [AG-07](docs/AG-07-produto-mvp-roadmap.md) for cumprido ([ADR-011](docs/ADR-registo-de-decisoes.md)). Progresso em [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 | Módulo | Contexto (AG-01) | O que faz |
 | --- | --- | --- |
@@ -19,6 +19,14 @@ A AgroIntel liga o produtor ao conhecimento, ao mercado e ao financiamento a par
 | `diagnosis` | Sanidade vegetal | Diagnóstico por foto, revisão por técnico, pragas e tratamentos |
 | `marketplace` | Comércio | Anúncios (produto, insumo, procura), propostas, encomendas |
 | `prices` | Mercado | Preços de referência e resumo por produto/província |
+| `messaging` | Comunicação | Notificações (app, WhatsApp, SMS), bot WhatsApp |
+| `climate` | Clima e risco | Previsão, regras de alerta, pressão de praga |
+| `sync` | Produção (offline) | Push/pull da app, exportação de dados |
+| `advisory` | Aconselhamento | Assistente com fontes validadas |
+| `payments`, `subscriptions`, `dashboards` | F2 | Pagamentos, planos, painéis |
+| `finance`, `logistics`, `ussd` | F3 | Score, crédito, seguro, frete, USSD |
+
+Fora do Django: [`services/ai`](services/ai/LEIA-ME.md) (classificador de imagens), [`mobile`](mobile/LEIA-ME.md) (app Flutter) e [`training`](training/LEIA-ME.md) (treino no Colab).
 
 ## Arranque rápido
 
@@ -48,6 +56,30 @@ python manage.py runserver
 
 O `migrate` já carrega as 21 províncias, 15 culturas e 6 pragas prioritárias. O `createsuperuser` pede o telefone no formato `+2449XXXXXXXX`.
 
+### Ver tudo a funcionar em 5 minutos
+
+```powershell
+python manage.py migrate
+python manage.py seed_demo      # só com DEBUG=True; idempotente
+python manage.py runserver
+```
+
+Todas as contas demo usam a palavra-passe `Demo-AgroIntel-2026`:
+
+| Telefone | Perfil |
+| --- | --- |
+| +244923100000 | Equipa (acesso ao `/admin/`) |
+| +244923100001 | Agricultora |
+| +244923100002 | Cooperativa |
+| +244923100003 | Comprador |
+| +244923100004 | Fornecedor |
+| +244923100005 | Técnica agrónoma (fila do técnico) |
+| +244923100006 | Agente de campo |
+| +244923100007 | Transportador |
+| +244923100008 | Instituição financeira |
+
+Entre em http://127.0.0.1:8000/entrar/ com o telefone (ex.: `923100001`). Para experimentar F2/F3, ligue as flags em `/admin/` → Funcionalidades (flags).
+
 | Endereço | O quê |
 | --- | --- |
 | http://127.0.0.1:8000/ | Página inicial |
@@ -60,14 +92,20 @@ O `migrate` já carrega as 21 províncias, 15 culturas e 6 pragas prioritárias.
 ## Qualidade
 
 ```bash
-pytest --cov                                   # 60 testes, cobertura ≥ 85%
+pytest --cov --cov-fail-under=85               # testes do Django, cobertura ≥ 85%
 ruff check . && ruff format --check .          # lint e formatação
 mypy apps config                               # tipos
 python manage.py makemigrations --check        # migrações em falta
 python manage.py spectacular --file schema.yml --validate --fail-on-warn
 ```
 
-O CI (`.github/workflows/ci.yml`) corre tudo isto, com testes em SQLite e em PostgreSQL 16.
+Serviço de IA: `cd services/ai; ruff check .; pytest`. App: `cd mobile; flutter analyze; flutter test`.
+
+O CI (`.github/workflows/ci.yml`) corre tudo isto, com testes em SQLite e em PostgreSQL 16, o serviço de IA e a app Flutter.
+
+## Produção
+
+[`docs/DEPLOY.md`](docs/DEPLOY.md): VPS com `docker-compose.prod.yml` (Caddy com HTTPS, gunicorn, Celery, Redis, PostgreSQL 16, serviço de IA), backups diários e rotação de segredos.
 
 ## Arquitetura em 30 segundos
 

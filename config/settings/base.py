@@ -202,7 +202,7 @@ SPECTACULAR_SETTINGS = {
     },
     "TITLE": "AgroIntel API",
     "DESCRIPTION": "API da plataforma AgroIntel — o sistema operativo do produtor angolano.",
-    "VERSION": "0.1.0",
+    "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
 
