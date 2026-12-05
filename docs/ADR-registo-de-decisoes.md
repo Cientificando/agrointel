@@ -27,6 +27,7 @@ Cada decisão estrutural fica registada aqui antes de entrar no código. Estados
 | ADR-014 | Serviço de IA com FastAPI, ONNX no servidor, TFLite na app e token partilhado | Aceite | 05-12-2026 |
 | ADR-015 | Pagamentos por porta `PaymentProvider`; Multicaixa Express só com interface até haver documentação oficial | Aceite | 05-12-2026 |
 | ADR-016 | Score agrícola por scorecard explicável, determinístico e versionado; API de parceiros com chave e consentimento | Aceite | 05-12-2026 |
+| ADR-017 | Endpoint USSD genérico no formato dos agregadores comuns, sem estado no servidor além da sessão | Aceite | 05-12-2026 |
 
 ## ADR-001 · Monólito modular em Django
 
@@ -123,4 +124,10 @@ Cada decisão estrutural fica registada aqui antes de entrar no código. Estados
 **Contexto.** Parceiros financeiros licenciados querem avaliar o risco dos produtores (AG-00 §4). A AgroIntel não concede crédito (AG-00 §6) e não pode usar atributos pessoais protegidos nem expor dados sem consentimento (ADR-005).
 **Decisão.** Score de 0 a 1000 por um scorecard aditivo, puro e determinístico (`apps/finance/domain/scorecard.py`), com versão (`score_version = "agro-v1"`). Usa apenas dados de produção e comércio: campanhas concluídas (até 250 pontos), regularidade dos registos (até 150), produtividade face à mediana provincial da mesma cultura (até 250), encomendas entregues (até 200) e avaliações recebidas (até 150). Os pesos são uma decisão de produto da versão `agro-v1`, a rever com os parceiros e os dados do piloto; qualquer mudança cria uma nova versão. Cada resposta traz as razões principais, que explicam pelo menos 80% da pontuação. Os parceiros acedem com `PartnerApiKey` (só o hash é guardado; escopos `credit_score` e `credit`), com consentimento `credit` ativo verificado a cada pedido, e cada acesso fica em `AccessLog`, visível para o produtor.
 **Consequências.** O score é auditável e reprodutível. Não é um modelo estatístico validado: não substitui a análise de risco do parceiro.
+
+## ADR-017 · Endpoint USSD genérico
+
+**Contexto.** O USSD chega através de um agregador ligado aos operadores. Ainda não está escolhido o agregador, mas os mais comuns usam o mesmo padrão de pedido e resposta.
+**Decisão.** `POST /webhooks/ussd/` recebe um formulário (`application/x-www-form-urlencoded`) com `sessionId`, `serviceCode`, `phoneNumber` e `text`, em que `text` acumula as escolhas do utilizador separadas por `*` (vazio no primeiro ecrã). A resposta é `text/plain` e começa por `CON ` (continua a sessão) ou `END ` (termina), com no máximo 182 caracteres. O pedido tem de trazer o token partilhado `USSD_TOKEN` no cabeçalho `X-USSD-Token` ou, se o agregador não permitir cabeçalhos, no parâmetro `token` do URL configurado. A máquina de estados é pura (o estado é o próprio `text`); o servidor só guarda a sessão para não duplicar a colheita registada. O utilizador é identificado pelo telefone. Existe um simulador em `/ussd/simulador/` para a equipa.
+**Consequências.** Mudar de agregador exige, no máximo, um adaptador fino do formato de pedido. As mensagens ficam limitadas e curtas por desenho.
 

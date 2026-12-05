@@ -9,6 +9,8 @@ from apps.accounts.interfaces.api.views import ThrottledTokenObtainPairView
 from apps.core.interfaces.views import health
 from apps.messaging.interfaces.webhooks.whatsapp import WhatsAppWebhookView
 from apps.payments.interfaces.webhooks.views import PaymentWebhookView
+from apps.ussd.interfaces.api.views import ussd_webhook
+from apps.ussd.interfaces.web.views import simulator as ussd_simulator
 
 admin.site.site_header = "AgroIntel · Administração"
 admin.site.site_title = "AgroIntel"
@@ -41,6 +43,8 @@ urlpatterns = [
     path("health/", health, name="health"),
     path("webhooks/whatsapp/", WhatsAppWebhookView.as_view(), name="whatsapp-webhook"),
     path("webhooks/payments/<str:provider>/", PaymentWebhookView.as_view(), name="payment-webhook"),
+    path("webhooks/ussd/", ussd_webhook, name="ussd-webhook"),
+    path("ussd/simulador/", ussd_simulator, name="ussd-simulator"),
     path("admin/", admin.site.urls),
     path("api/v1/", include(api_v1)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),

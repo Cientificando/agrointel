@@ -21,3 +21,4 @@ PRIVATE_STORAGE_ROOT = str(BASE_DIR / ".test-private")  # noqa: F405
 ANTHROPIC_API_KEY = ""
 PAYMENT_PROVIDER = "fake"
 PAYMENTS_WEBHOOK_SECRET = "segredo-de-teste-pagamentos"
+USSD_TOKEN = "token-ussd-teste"

@@ -201,3 +201,10 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-21.2 | Só contas de transportador fazem propostas de frete; o requerente aceita uma e as restantes são recusadas | F | Proposta de outro tipo de conta devolve 400 `not_transporter` |
 | PRD-21.3 | A cooperativa agrega os pedidos de insumos dos membros num único anúncio de procura | F | O anúncio soma as quantidades dos pedidos abertos com a mesma descrição e unidade; os pedidos ficam ligados a ele; só o administrador da cooperativa agrega |
 
+## PRD-22 · USSD (flag `ussd`)
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-22.1 | Menus USSD (1 Preços, 2 Alertas, 3 Registar colheita, 0 Sair) com respostas `CON`/`END` de no máximo 182 caracteres | F | Cada ecrã da máquina de estados é testado com ≤ 182 caracteres |
+| PRD-22.2 | O registo de colheita por USSD cria uma `Harvest` com `source=ussd` | F | Depois de confirmar, existe a colheita com a quantidade indicada e origem USSD; repetir o pedido da mesma sessão não duplica |
+

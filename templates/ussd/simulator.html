@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Simulador USSD" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Simulador USSD" %}</h1>
+<form method="post" class="card" novalidate>{% csrf_token %}
+  <input type="hidden" name="session" value="{{ session }}">
+  <div class="field"><label for="phone">{% translate "Telefone (ex.: 244923000001)" %}</label><input id="phone" name="phone" value="{{ phone }}"></div>
+  <div class="field"><label for="text">{% translate "Texto acumulado (ex.: 3*1*1200)" %}</label><input id="text" name="text" value="{{ text }}"></div>
+  {% translate "Enviar" as l %}{% include "components/button.html" with label=l %}
+</form>
+{% if response %}<pre class="card" aria-live="polite">{{ response }}</pre><p class="muted">{{ response|length }} {% translate "caracteres" %}</p>{% endif %}
+{% endblock %}

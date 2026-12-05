@@ -65,6 +65,10 @@ Barra inferior com cinco destinos: **Início** (alertas e tarefas do dia), **Cam
 
 `mobile/`: Flutter estável com `flutter_riverpod`, `go_router`, `dio`, `drift` (SQLite local), `image_picker` e `flutter_image_compress`; tokens AG-08 no tema e Inter embutida. Cada escrita vai para a base local e para a fila de operações; o motor de sincronização fala com `/api/v1/sync`. URL da API por `--dart-define=API_URL=...`; JWT em `flutter_secure_storage`.
 
+### USSD (F3.6, ADR-017)
+
+Menu principal: 1 Preços, 2 Alertas, 3 Registar colheita, 0 Sair. Cada ecrã tem no máximo 182 caracteres. A colheita registada por USSD fica com origem `ussd`.
+
 ### Bot WhatsApp (F1.9)
 
 Webhook `POST /webhooks/whatsapp/` (verificação `GET` com `hub.challenge`; assinatura `X-Hub-Signature-256`). O utilizador é identificado pelo telefone. Comandos em texto: `PRECO <cultura>` (resumo dos últimos 30 dias na província do utilizador), `ALERTAS`, `AJUDA`; uma fotografia enviada cria um diagnóstico. Um número desconhecido recebe a instrução de registo.

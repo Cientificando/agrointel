@@ -53,6 +53,7 @@ LOCAL_APPS = [
     "apps.dashboards",
     "apps.finance",
     "apps.logistics",
+    "apps.ussd",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -221,6 +222,9 @@ PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", default="fake")
 PAYMENTS_WEBHOOK_SECRET = env("PAYMENTS_WEBHOOK_SECRET", default="")
 MCX_API_URL = env("MCX_API_URL", default="")
 MCX_MERCHANT_ID = env("MCX_MERCHANT_ID", default="")
+
+# USSD (F3.6, ADR-017): token partilhado com o agregador.
+USSD_TOKEN = env("USSD_TOKEN", default="")
 
 # Celery (ADR-012). Sem Redis (Windows, testes) as tarefas correm em modo eager,
 # no próprio processo. Em produção o prod.py desliga o modo eager.

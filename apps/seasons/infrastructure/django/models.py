@@ -1,5 +1,6 @@
 from django.db import models
 
+from apps.core.domain.enums import DataSource
 from apps.core.infrastructure.django.models import SyncableModel, TimeStampedModel, TrackedModel
 from apps.seasons.domain.enums import ActivityKind, HarvestQuality, SeasonStatus
 
@@ -71,6 +72,7 @@ class Harvest(SyncableModel, TimeStampedModel):
         "qualidade", max_length=1, choices=HarvestQuality.choices(), default=HarvestQuality.A.value
     )
     lost_kg = models.DecimalField("perdas (kg)", max_digits=12, decimal_places=2, default=0)
+    source = models.CharField("origem", max_length=16, choices=DataSource.choices(), default=DataSource.APP.value)
 
     class Meta(TimeStampedModel.Meta):
         verbose_name = "colheita"
@@ -82,6 +84,7 @@ class Harvest(SyncableModel, TimeStampedModel):
             ),
             models.CheckConstraint(condition=models.Q(quantity_kg__gte=0), name="harvest_qty_non_negative"),
             models.CheckConstraint(condition=models.Q(lost_kg__gte=0), name="harvest_lost_non_negative"),
+            models.CheckConstraint(condition=models.Q(source__in=DataSource.values()), name="harvest_source_valid"),
         ]
 
     @property
