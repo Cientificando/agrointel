@@ -193,3 +193,10 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | --- | --- | --- | --- |
 | PRD-20.1 | Produto definido pelo parceiro (janela, chuva de referência, défice de gatilho, indemnização, taxa de prémio); cotação e apólice; verificação automática do gatilho com a chuva observada; ao disparar, cria um pedido de indemnização para o parceiro decidir | F | Testado com séries meteorológicas Fake: défice acima do gatilho cria um pedido; chuva normal não cria nenhum |
 
+## PRD-21 · Logística e compras agregadas (flags `logistics`, `group_buying`)
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-21.1 | Pedidos de frete agrupados por rota: mesma origem e destino (província) com janelas de datas sobrepostas | F | Pedidos com janelas sobrepostas ficam no mesmo grupo; janelas separadas ou destinos diferentes ficam em grupos distintos |
+| PRD-21.2 | Só contas de transportador fazem propostas de frete; o requerente aceita uma e as restantes são recusadas | F | Proposta de outro tipo de conta devolve 400 `not_transporter` |
+

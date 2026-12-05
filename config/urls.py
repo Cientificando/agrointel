@@ -33,6 +33,7 @@ api_v1: list[URLPattern | URLResolver] = [
     path("subscriptions/", include("apps.subscriptions.interfaces.api.urls")),
     path("dashboards/", include("apps.dashboards.interfaces.api.urls")),
     path("", include("apps.finance.interfaces.api.urls")),
+    path("logistics/", include("apps.logistics.interfaces.api.urls")),
 ]
 
 urlpatterns = [

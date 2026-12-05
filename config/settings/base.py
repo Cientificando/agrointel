@@ -52,6 +52,7 @@ LOCAL_APPS = [
     "apps.subscriptions",
     "apps.dashboards",
     "apps.finance",
+    "apps.logistics",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -179,6 +180,8 @@ SPECTACULAR_SETTINGS = {
         "LoanStatusEnum": "apps.finance.domain.enums.LoanStatus.choices",
         "PolicyStatusEnum": "apps.finance.domain.enums.PolicyStatus.choices",
         "ClaimStatusEnum": "apps.finance.domain.enums.ClaimStatus.choices",
+        "FreightStatusEnum": "apps.logistics.domain.enums.FreightStatus.choices",
+        "FreightProposalStatusEnum": "apps.logistics.domain.enums.ProposalStatus.choices",
     },
     "TITLE": "AgroIntel API",
     "DESCRIPTION": "API da plataforma AgroIntel — o sistema operativo do produtor angolano.",
