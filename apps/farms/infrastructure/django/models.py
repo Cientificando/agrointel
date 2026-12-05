@@ -5,7 +5,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.db import models
 
-from apps.core.infrastructure.django.models import TimeStampedModel, TrackedModel
+from apps.core.infrastructure.django.models import SyncableModel, TimeStampedModel, TrackedModel
 from apps.farms.domain.enums import CropCategory, Irrigation
 
 
@@ -27,7 +27,7 @@ class Crop(models.Model):
         return self.name
 
 
-class Farm(TrackedModel):
+class Farm(SyncableModel, TrackedModel):
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, verbose_name="dono", on_delete=models.CASCADE, related_name="farms"
     )
@@ -42,16 +42,20 @@ class Farm(TrackedModel):
     class Meta(TrackedModel.Meta):
         verbose_name = "exploração"
         verbose_name_plural = "explorações"
+        indexes = [models.Index(fields=["updated_at"], name="farm_updated_idx")]
 
     def __str__(self) -> str:
         return self.name
+
+    def live_children(self) -> list[SyncableModel]:
+        return list(self.plots.all())
 
     @property
     def total_area_ha(self) -> Decimal:
         return sum((p.area_ha for p in self.plots.all()), Decimal("0"))
 
 
-class Plot(TimeStampedModel):
+class Plot(SyncableModel, TimeStampedModel):
     farm = models.ForeignKey(Farm, on_delete=models.CASCADE, related_name="plots")
     name = models.CharField("nome", max_length=80)
     area_ha = models.DecimalField("área (ha)", max_digits=10, decimal_places=3)
@@ -61,6 +65,7 @@ class Plot(TimeStampedModel):
 
     class Meta(TimeStampedModel.Meta):
         verbose_name = "parcela"
+        indexes = [models.Index(fields=["updated_at"], name="plot_updated_idx")]
         constraints = [
             models.CheckConstraint(condition=models.Q(area_ha__gt=0), name="plot_area_positive"),
             models.CheckConstraint(
@@ -70,6 +75,9 @@ class Plot(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.farm} · {self.name}"
+
+    def live_children(self) -> list[SyncableModel]:
+        return list(self.seasons.all())
 
     @property
     def owner_id(self):

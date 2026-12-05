@@ -100,3 +100,13 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-14.1 | Notificação criada para cada evento subscrito (diagnóstico revisto, proposta aceite, alerta) | M | `DiagnosisConfirmed`/`DiagnosisCorrected` e `OfferAccepted` criam notificação para o destinatário certo |
 | PRD-14.2 | Uma falha do gateway não perde a notificação | M | Gateway em falha → estado `failed`, nova tentativa com espera exponencial, máximo 5 tentativas |
 | PRD-14.3 | O utilizador vê e marca como lidas as suas notificações | M | API lista só as notificações do próprio; marcar como lida grava `read_at` |
+
+## PRD-15 · Sincronização offline
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-15.1 | O push é idempotente por `op_id` gerado no cliente | M | Reenviar a mesma operação não cria duplicados e devolve o resultado original |
+| PRD-15.2 | Conflitos resolvidos por "vence o `updated_at` mais recente" (LWW) | M | Uma alteração mais antiga do que a do servidor é ignorada e o cliente recebe a versão do servidor |
+| PRD-15.3 | Isolamento: só se sincroniza o que pertence ao utilizador | M | Push sobre registo alheio devolve `not_found`; o pull nunca inclui registos de outros |
+| PRD-15.4 | As eliminações propagam-se por marcação lógica (`deleted_at`) | M | Eliminar uma exploração marca as parcelas, campanhas, atividades e colheitas; o pull devolve-as com `deleted: true` |
+

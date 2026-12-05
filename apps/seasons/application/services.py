@@ -65,6 +65,27 @@ def record_harvest(season: Season, *, close: bool = False, **data) -> Harvest:
 
 
 @transaction.atomic
+def update_activity(activity: Activity, **data) -> Activity:
+    rules.ensure_non_negative(data.get("cost_kz"), "custo")
+    rules.ensure_non_negative(data.get("labor_days"), "dias de trabalho")
+    for key, value in data.items():
+        setattr(activity, key, value)
+    activity.save()
+    return activity
+
+
+@transaction.atomic
+def update_harvest(harvest: Harvest, **data) -> Harvest:
+    rules.ensure_can_harvest(harvest.season.status)
+    rules.ensure_non_negative(data.get("quantity_kg"), "quantidade")
+    rules.ensure_non_negative(data.get("lost_kg"), "perdas")
+    for key, value in data.items():
+        setattr(harvest, key, value)
+    harvest.save()
+    return harvest
+
+
+@transaction.atomic
 def mark_lost(season: Season, *, reason: str = "") -> Season:
     rules.ensure_open(season.status)
     season.status = SeasonStatus.LOST.value

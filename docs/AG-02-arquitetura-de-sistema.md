@@ -39,6 +39,12 @@ Todos os canais usam uma única API e um único núcleo de dados. O sistema é u
 4. Conflitos: vence o `updated_at` mais recente por registo; eliminações usam marcação lógica (`deleted_at`).
 5. O servidor devolve um novo cursor; o cliente marca as operações como confirmadas.
 
+**Contrato (F1.4).** Entidades sincronizáveis: `farm`, `plot`, `season`, `activity`, `harvest`, `listing` (push e pull) e `diagnosis` (só pull, metadados; a fotografia sobe pelo endpoint próprio).
+
+- `POST /api/v1/sync/push` com `{"operations": [{"op_id", "entity", "action": "upsert"|"delete", "id", "updated_at", "data"}]}` (máximo 500). Cada operação corre na sua própria transação e tem resultado próprio: `applied`, `stale` (o servidor tem uma versão mais recente, devolvida em `server`) ou `error` (com `code` e `detail`). Um erro não aborta o lote. Repetir um `op_id` devolve o resultado guardado (`replayed: true`).
+- `GET /api/v1/sync/pull?since=<cursor>&limit=<n>` devolve `{"changes": [{"entity", "id", "updated_at", "deleted", "data"}], "next_cursor", "has_more"}`, ordenado por `updated_at`. O cursor é opaco.
+- As regras de domínio (RD-01 a RD-07) aplicam-se no push exatamente como na API normal.
+
 ## 4. Eventos e funcionalidades por fase
 
 - Os eventos de domínio (AG-01 §4) são publicados com `publish(event)` e entregues aos subscritores só depois do commit da transação (`transaction.on_commit`).

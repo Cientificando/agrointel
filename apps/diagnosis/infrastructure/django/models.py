@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.db import models
 
-from apps.core.infrastructure.django.models import TrackedModel
+from apps.core.infrastructure.django.models import SyncableModel, TrackedModel
 from apps.diagnosis.domain.enums import DiagnosisStatus, PestKind
 
 
@@ -47,7 +47,7 @@ class Treatment(models.Model):
         return self.title
 
 
-class Diagnosis(TrackedModel):
+class Diagnosis(SyncableModel, TrackedModel):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="diagnoses")
     season = models.ForeignKey(
         "seasons.Season", on_delete=models.SET_NULL, null=True, blank=True, related_name="diagnoses"
@@ -68,6 +68,7 @@ class Diagnosis(TrackedModel):
 
     class Meta(TrackedModel.Meta):
         verbose_name = "diagnóstico"
+        indexes = [models.Index(fields=["updated_at"], name="diagnosis_updated_idx")]
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(status__in=DiagnosisStatus.values()), name="diagnosis_status_valid"

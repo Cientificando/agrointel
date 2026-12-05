@@ -4,6 +4,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from apps.core.domain.enums import DataSource
 
@@ -16,6 +17,44 @@ class TimeStampedModel(models.Model):
     class Meta:
         abstract = True
         ordering = ("-created_at",)
+
+
+class LiveManager(models.Manager):
+    """Esconde os registos eliminados logicamente (F1.4)."""
+
+    def get_queryset(self):
+        return super().get_queryset().filter(deleted_at__isnull=True)
+
+
+class AllObjectsManager(models.Manager):
+    """Inclui os registos eliminados logicamente."""
+
+
+class SyncableModel(models.Model):
+    """Entidade sincronizável offline (AG-02 §3): eliminação lógica com `deleted_at`.
+
+    `objects` só devolve registos vivos; `all_objects` inclui os eliminados (para o pull).
+    """
+
+    deleted_at = models.DateTimeField("eliminado em", null=True, blank=True)
+
+    objects = LiveManager()
+    all_objects = AllObjectsManager()
+
+    class Meta:
+        abstract = True
+
+    def live_children(self) -> list["SyncableModel"]:
+        return []
+
+    def soft_delete(self, when=None) -> None:
+        """PRD-15.4: marca o registo e, em cascata, os dependentes."""
+        when = when or timezone.now()
+        for child in self.live_children():
+            child.soft_delete(when)
+        self.deleted_at = when
+        # updated_at vem do modelo concreto (TimeStampedModel); o mixin não o declara.
+        self.save(update_fields=["deleted_at", "updated_at"])  # type: ignore[misc]
 
 
 class TrackedModel(TimeStampedModel):

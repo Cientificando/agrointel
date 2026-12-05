@@ -30,6 +30,9 @@ class ListingViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.instance = services.publish_listing(owner=self.request.user, **serializer.validated_data)
 
+    def perform_destroy(self, instance):
+        instance.soft_delete()  # PRD-15.4: a eliminação propaga-se na sincronização
+
     def perform_update(self, serializer):
         serializer.instance = services.update_listing(serializer.instance, **serializer.validated_data)
 

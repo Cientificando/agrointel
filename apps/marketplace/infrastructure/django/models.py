@@ -1,11 +1,11 @@
 from django.conf import settings
 from django.db import models
 
-from apps.core.infrastructure.django.models import TimeStampedModel, TrackedModel
+from apps.core.infrastructure.django.models import SyncableModel, TimeStampedModel, TrackedModel
 from apps.marketplace.domain.enums import ListingKind, ListingStatus, OfferStatus, OrderStatus, Unit
 
 
-class Listing(TrackedModel):
+class Listing(SyncableModel, TrackedModel):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="listings")
     kind = models.CharField("tipo", max_length=16, choices=ListingKind.choices())
     status = models.CharField(
@@ -26,7 +26,10 @@ class Listing(TrackedModel):
 
     class Meta(TrackedModel.Meta):
         verbose_name = "anúncio"
-        indexes = [models.Index(fields=["kind", "status", "province"])]
+        indexes = [
+            models.Index(fields=["kind", "status", "province"]),
+            models.Index(fields=["updated_at"], name="listing_updated_idx"),
+        ]
         constraints = [
             models.CheckConstraint(condition=models.Q(kind__in=ListingKind.values()), name="listing_kind_valid"),
             models.CheckConstraint(condition=models.Q(status__in=ListingStatus.values()), name="listing_status_valid"),

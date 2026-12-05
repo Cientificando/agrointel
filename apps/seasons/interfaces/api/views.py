@@ -31,6 +31,9 @@ class SeasonViewSet(viewsets.ModelViewSet):
         plot = data.pop("plot")
         serializer.instance = services.create_season(user=self.request.user, plot=plot, **data)
 
+    def perform_destroy(self, instance):
+        instance.soft_delete()  # PRD-15.4: a eliminação propaga-se na sincronização
+
     def perform_update(self, serializer):
         data = dict(serializer.validated_data)
         data.pop("plot", None)  # mudar de parcela não é permitido
@@ -71,6 +74,9 @@ class ActivityViewSet(viewsets.ModelViewSet):
         if getattr(self, "swagger_fake_view", False):  # geração do esquema OpenAPI
             return Activity.objects.none()
         return Activity.objects.filter(season__plot__farm__owner=self.request.user).select_related("season__plot__farm")
+
+    def perform_destroy(self, instance):
+        instance.soft_delete()  # PRD-15.4: a eliminação propaga-se na sincronização
 
     def perform_create(self, serializer):
         data = dict(serializer.validated_data)
