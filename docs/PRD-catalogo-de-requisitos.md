@@ -162,3 +162,10 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-10.1 | Cada encomenda ligada a uma colheita gera um código de lote curto, com página pública e QR code | F | `/rastreio/<código>/` mostra cultura, província, mês da colheita e produtor |
 | PRD-10.2 | O nome do produtor só aparece com consentimento de âmbito `buyer` ativo, verificado a cada visualização | F | Sem consentimento (ou depois de revogado) aparece "Produtor verificado AgroIntel" |
 
+## PRD-11 · Planos Pro e Business (flag `subscriptions`)
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-11.1 | Planos com preço em Kz e funcionalidades, configuráveis no painel; subscrição cobrada pela porta de pagamentos | F | Pagamento confirmado ativa a subscrição pelo período do plano; plano sem preço definido não se subscreve |
+| PRD-11.2 | Funcionalidades pagas protegidas por `has_entitlement(user, feature)` | F | Sem subscrição ativa a funcionalidade devolve 402 |
+

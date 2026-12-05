@@ -30,6 +30,7 @@ api_v1: list[URLPattern | URLResolver] = [
     path("exports/", include("apps.sync.interfaces.api.export_urls")),
     path("advisory/", include("apps.advisory.interfaces.api.urls")),
     path("payments/", include("apps.payments.interfaces.api.urls")),
+    path("subscriptions/", include("apps.subscriptions.interfaces.api.urls")),
 ]
 
 urlpatterns = [
