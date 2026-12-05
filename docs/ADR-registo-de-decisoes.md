@@ -24,6 +24,7 @@ Cada decisão estrutural fica registada aqui antes de entrar no código. Estados
 | ADR-011 | Construção antecipada de F2/F3 atrás de feature flags | Aceite | 05-12-2026 |
 | ADR-012 | Celery + Redis, com modo eager em desenvolvimento e testes | Aceite | 05-12-2026 |
 | ADR-013 | Recuperação do assistente por palavras-chave (BM25) e texto integral em PostgreSQL; pgvector preparado | Aceite | 05-12-2026 |
+| ADR-014 | Serviço de IA com FastAPI, ONNX no servidor, TFLite na app e token partilhado | Aceite | 05-12-2026 |
 
 ## ADR-001 · Monólito modular em Django
 
@@ -102,4 +103,10 @@ Cada decisão estrutural fica registada aqui antes de entrar no código. Estados
 **Contexto.** O AG-04 §2 prevê pesquisa semântica com pgvector. A base de conhecimento começa vazia, cresce com fichas validadas e o desenvolvimento corre em SQLite no Windows (ADR-010), onde o pgvector não existe.
 **Decisão.** A recuperação é uma porta `Retriever` com dois adaptadores: `KeywordRetriever` (BM25 em Python, funciona em SQLite) e `PostgresFullTextRetriever` (pesquisa de texto integral com a configuração `portuguese`). O pgvector fica preparado: um terceiro adaptador entra quando a base tiver volume que o justifique e houver PostgreSQL com a extensão, sem mudar o domínio. O LLM é outra porta (`LLMProvider`): `Fake` extrativo (devolve o excerto mais relevante com a fonte) e `Anthropic` (só com `ANTHROPIC_API_KEY`; modelo em `ANTHROPIC_MODEL`). Só documentos com estado "validado" e autor validador identificado são pesquisados.
 **Consequências.** O assistente funciona sem chaves nem extensões. A qualidade da recuperação por palavras-chave é inferior à semântica em perguntas com sinónimos; mede-se no piloto antes de ativar embeddings (novo ADR).
+
+## ADR-014 · Serviço de IA: FastAPI, ONNX no servidor, TFLite na app
+
+**Contexto.** O ADR-006 separa o serviço de IA. É preciso escolher o formato do modelo no servidor e proteger o serviço, que fica na rede interna mas não deve aceitar pedidos de qualquer origem.
+**Decisão.** `services/ai` é uma aplicação FastAPI com `POST /predict` (multipart `image`, `crop`) e `GET /health`. O treino (transferência de aprendizagem com MobileNetV3 ou EfficientNet-B0, em `training/`, para o Google Colab) exporta dois formatos: ONNX, servido com `onnxruntime` pelo `OnnxModel`, e TFLite, para a app (diagnóstico offline, fase posterior). A entrada do modelo é RGB 224 × 224 em `float32` no intervalo 0–255 (o pré-processamento fica dentro do modelo). Os rótulos vêm de `labels.txt` ao lado do modelo, com os códigos do catálogo de pragas. Todos os pedidos a `/predict` exigem `Authorization: Bearer <AI_SERVICE_TOKEN>`; sem token configurado no serviço, `/predict` recusa tudo. O `FakeModel` (determinístico pelo hash da imagem) existe só para testes.
+**Consequências.** O servidor não precisa de TensorFlow. Nenhuma métrica é declarada até haver um conjunto de validação angolano (AG-04 §4); um modelo novo só entra se superar o atual nesse conjunto.
 

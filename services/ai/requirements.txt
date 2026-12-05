@@ -1,0 +1,8 @@
+# Serviço de IA da AgroIntel (ADR-006, ADR-014). Versões fixadas.
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34
+pillow==12.3.0
+numpy==2.5.5
+# Opcional: só é necessário para servir um modelo .onnx real (MODEL_PATH).
+# onnxruntime==1.32.0

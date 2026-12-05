@@ -117,3 +117,40 @@ def test_chemical_treatment_requires_safety_notes_prd_02_3():
         Treatment.objects.create(
             pest=pest, title="Inseticida", instructions="...", is_chemical=True, validated_by="Eng."
         )
+
+
+def test_remote_classifier_sends_shared_token_prd_04_7(monkeypatch, settings):
+    import json as _json
+
+    from apps.diagnosis.infrastructure import classifiers
+
+    seen = {}
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen(request, timeout):
+        seen["auth"] = request.get_header("Authorization")
+        return Resp(_json.dumps({"pest_code": "saudavel", "confidence": 0.91, "model_version": "m1"}).encode())
+
+    settings.AI_SERVICE_TOKEN = "segredo"
+    monkeypatch.setattr(classifiers.urllib.request, "urlopen", fake_urlopen)
+    prediction = classifiers.RemoteHTTPClassifier(url="http://ai:8001/predict").predict(io.BytesIO(b"x"), "milho")
+    assert seen["auth"] == "Bearer segredo"
+    assert prediction.pest_code == "saudavel" and prediction.model_version == "m1"
+
+
+def test_ai_service_down_does_not_block_prd_04_8(farmer, monkeypatch):
+    from apps.diagnosis.infrastructure import classifiers
+
+    def down(request, timeout):
+        raise ConnectionRefusedError("serviço em baixo")
+
+    monkeypatch.setattr(classifiers.urllib.request, "urlopen", down)
+    d = Diagnosis.objects.create(owner=farmer, image=image_file())
+    services.run_diagnosis(d, classifier=classifiers.RemoteHTTPClassifier(url="http://ai:8001/predict", token="t"))
+    assert d.status == "pending_review"

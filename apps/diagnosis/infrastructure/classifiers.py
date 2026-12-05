@@ -27,8 +27,9 @@ class HeuristicStubClassifier:
 class RemoteHTTPClassifier:
     """Chama o serviço de IA (FastAPI) em POST multipart para DIAGNOSIS_SERVICE_URL."""
 
-    def __init__(self, url: str | None = None, timeout: float = 15.0) -> None:
+    def __init__(self, url: str | None = None, timeout: float = 15.0, token: str | None = None) -> None:
         self.url = url or settings.DIAGNOSIS_SERVICE_URL
+        self.token = settings.AI_SERVICE_TOKEN if token is None else token
         if not self.url.startswith(("http://", "https://")):
             raise ValueError("DIAGNOSIS_SERVICE_URL tem de ser um URL http(s).")
         self.timeout = timeout
@@ -47,7 +48,10 @@ class RemoteHTTPClassifier:
         request = urllib.request.Request(  # noqa: S310 - esquema validado em __init__
             self.url,
             data=body,
-            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+            headers={
+                "Content-Type": f"multipart/form-data; boundary={boundary}",
+                "Authorization": f"Bearer {self.token}",  # PRD-04.7
+            },
             method="POST",
         )
         with urllib.request.urlopen(request, timeout=self.timeout) as response:  # noqa: S310

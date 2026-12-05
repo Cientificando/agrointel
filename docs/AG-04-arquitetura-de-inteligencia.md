@@ -21,6 +21,8 @@ A inteligência da AgroIntel tem três componentes: diagnóstico por imagem, ass
 | Serviço | FastAPI separado, `POST /predict` (multipart); versão TFLite embutida na app para uso offline |
 | Contrato no Django | Porta `Classifier` (Protocol); implementações `HeuristicStubClassifier` (desenvolvimento) e `RemoteHTTPClassifier` |
 
+**Implementação (F1.7, ADR-014).** `services/ai` (FastAPI) com `POST /predict` → `{pest_code, confidence, model_version}` e `GET /health`; token partilhado no cabeçalho; imagem validada por conteúdo e tamanho (≤ 8 MB). O `RemoteHTTPClassifier` do Django envia o token. O treino corre no Google Colab a partir de `training/`; nenhuma métrica é declarada antes da validação com fotografias angolanas.
+
 ### Política de decisão
 
 1. Confiança ≥ limiar **e** praga existe no catálogo → resultado automático com tratamentos validados.

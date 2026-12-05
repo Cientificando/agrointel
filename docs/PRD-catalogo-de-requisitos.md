@@ -53,6 +53,8 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-04.4 | Fila de revisão para técnicos | M | Utilizador sem perfil técnico recebe 403 |
 | PRD-04.5 | Técnico confirma ou corrige; produtor é notificado | M | Estado passa a confirmado/corrigido; notificação criada |
 | PRD-04.6 | Falha do serviço de IA não bloqueia o envio | M | Com o serviço em baixo, o diagnóstico fica a aguardar técnico |
+| PRD-04.7 | O serviço de IA só aceita pedidos com o token partilhado (`AI_SERVICE_TOKEN`) | M | Pedido sem token ou com token errado devolve 401; imagem inválida ou > 8 MB devolve 4xx |
+| PRD-04.8 | O Django funciona com o serviço de IA em baixo | M | Coberto pela PRD-04.6: o diagnóstico fica a aguardar técnico |
 
 ## PRD-05 · Clima e alertas
 

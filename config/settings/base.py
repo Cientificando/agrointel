@@ -170,6 +170,8 @@ SPECTACULAR_SETTINGS = {
 }
 
 DIAGNOSIS_SERVICE_URL = env("DIAGNOSIS_SERVICE_URL", default="")
+# Token partilhado com o serviço de IA (PRD-04.7, ADR-014).
+AI_SERVICE_TOKEN = env("AI_SERVICE_TOKEN", default="")
 
 # Mensagens (F1.1). O WhatsApp Cloud só é usado com token e ID do número; sem eles,
 # usa-se NOTIFICATION_GATEWAY (Console em desenvolvimento, Fake nos testes).
