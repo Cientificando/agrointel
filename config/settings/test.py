@@ -8,9 +8,7 @@ REST_FRAMEWORK = {  # noqa: F405
     **REST_FRAMEWORK,  # noqa: F405
     "DEFAULT_THROTTLE_CLASSES": [],
     # Limites altos nos testes; os limites de negócio (OTP, assistente) são testados no domínio.
-    "DEFAULT_THROTTLE_RATES": {
-        k: "10000/min" for k in ("anon", "user", "auth", "otp", "assistant", "webhook")
-    },
+    "DEFAULT_THROTTLE_RATES": {k: "10000/min" for k in ("anon", "user", "auth", "otp", "assistant", "webhook")},
 }
 MEDIA_ROOT = BASE_DIR / ".test-media"  # noqa: F405
 SECRET_KEY = "test-only-secret-key-with-enough-length-for-hs256-0123456789"

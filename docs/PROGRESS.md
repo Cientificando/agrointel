@@ -28,7 +28,7 @@ Ruff, formatação, mypy, migrações e OpenAPI verdes; pytest: 60 testes, cober
 | F1.2 · Clima e alertas | Feito | PRD-05.1–05.4 |  66c18bd |
 | F1.3 · Municípios | Feito | PRD-02.4 |  27de7ed |
 | F1.4 · Sincronização offline | Feito | PRD-03.8, PRD-15.1–15.4 |  c3b6e56 |
-| F1.5 · OTP e exportação de dados | Por fazer | PRD-01.4, PRD-01.7 | |
+| F1.5 · OTP e exportação de dados | Feito | PRD-01.4, PRD-01.7 |  5d00a50 |
 | F1.6 · Assistente agronómico | Por fazer | PRD-13.1–13.4 | |
 | F1.7 · Serviço de IA | Por fazer | PRD-04.7, PRD-04.8 | |
 | F1.8 · Web do produtor e da equipa | Por fazer | PRD-16.1–16.3 | |
