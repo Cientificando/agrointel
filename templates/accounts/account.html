@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Conta" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Conta" %}</h1>
+<p class="muted">{{ user.phone }} · {{ user.get_account_type_display }} · {% if user.phone_verified %}{% translate "telefone confirmado" %}{% else %}<a href="{% url 'web:otp' %}">{% translate "confirmar telefone" %}</a>{% endif %}</p>
+<section class="card">
+  <h2>{% translate "Perfil" %}</h2>
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="profile">
+    {% for field in profile_form %}{% include "components/field.html" %}{% endfor %}
+    {% translate "Guardar" as l %}{% include "components/button.html" with label=l %}
+  </form>
+</section>
+<section class="card">
+  <h2>{% translate "Quem tem acesso aos seus dados" %}</h2>
+  <p class="muted">{% translate "Os seus dados de produção são privados. Só os parceiros a quem der consentimento os podem ler, e pode revogar a qualquer momento." %}</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>{% translate "Parceiro" %}</th><th>{% translate "Para quê" %}</th><th>{% translate "Desde" %}</th><th>{% translate "Estado" %}</th><th></th></tr></thead>
+    <tbody>{% for c in consents %}<tr><td>{{ c.granted_to|default:"—" }}</td><td>{{ c.get_scope_display }}</td><td>{{ c.created_at|date:"d/m/Y" }}</td>
+      <td>{% if c.is_active %}{% translate "Ativo" as s %}{% include "components/status_tag.html" with status="ok" label=s %}{% else %}{% translate "Revogado" as s %}{% include "components/status_tag.html" with status="lost" label=s %}{% endif %}</td>
+      <td>{% if c.is_active %}<form method="post" action="{% url 'web:consent-revoke' c.pk %}">{% csrf_token %}<button class="btn btn-text btn-small">{% translate "Revogar" %}</button></form>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5" class="muted">{% translate "Nenhum consentimento dado." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <h3 style="margin-top:16px">{% translate "Dar consentimento" %}</h3>
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="consent">
+    {% for field in consent_form %}{% include "components/field.html" %}{% endfor %}
+    {% translate "Dar consentimento" as l %}{% include "components/button.html" with label=l kind="secondary" %}
+  </form>
+</section>
+<section class="card">
+  <h2>{% translate "Exportar os meus dados" %}</h2>
+  <p class="muted">{% translate "Recebe um ficheiro com as suas explorações, campanhas, colheitas e anúncios (JSON e CSV)." %}</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="export">{% translate "Pedir exportação" as l %}{% include "components/button.html" with label=l kind="secondary" %}</form>
+  <ul>{% for row in exports %}<li>{{ row.export.created_at|date:"d/m/Y H:i" }} · {{ row.export.get_status_display }}{% if row.token %} · <a href="{% url 'data-export-download' row.token %}">{% translate "Descarregar" %}</a>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{# Alerta (AG-06 §5): informação, atenção, crítico; ícone + ação concreta. Variáveis: severity, title, text. #}
+<div class="alert alert-{{ severity|default:'info' }}" role="{% if severity == 'critical' %}alert{% else %}status{% endif %}">
+  <strong>{% if severity == "critical" %}⚠ {% elif severity == "warning" %}! {% else %}ℹ {% endif %}{{ title }}</strong>
+  {% if text %}<span>{{ text }}</span>{% endif %}
+</div>

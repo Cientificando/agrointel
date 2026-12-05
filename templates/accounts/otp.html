@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Confirmar telefone" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Confirmar telefone" %}</h1>
+{% if user.phone_verified %}{% translate "O seu telefone já está confirmado." as t %}{% include "components/alert.html" with severity="info" title=t %}{% endif %}
+<div class="card" style="max-width:440px">
+  <p>{% blocktranslate with phone=user.phone %}Vamos enviar um código de 6 dígitos para {{ phone }}.{% endblocktranslate %}</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="request">{% translate "Enviar código" as l %}{% include "components/button.html" with label=l kind="secondary" %}</form>
+  <hr style="border:0;border-top:1px solid var(--ai-cinza-200);margin:16px 0">
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="verify">
+    {% if form.non_field_errors %}<div class="form-errors" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    {% include "components/field.html" with field=form.code %}
+    {% translate "Confirmar" as l %}{% include "components/button.html" with label=l %}
+  </form>
+</div>
+{% endblock %}

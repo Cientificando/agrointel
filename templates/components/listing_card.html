@@ -1,0 +1,9 @@
+{# Cartão de anúncio (AG-06 §5): foto, título, quantidade, preço por unidade em Kz, província. Variável: listing. #}
+{% load i18n agrointel %}
+<article class="card">
+  {% if listing.photo %}<img src="{{ listing.photo.url }}" alt="{{ listing.title }}" style="width:100%;border-radius:6px;aspect-ratio:4/3;object-fit:cover">{% endif %}
+  <h3><a href="{% url 'web:listing-detail' listing.pk %}">{{ listing.title }}</a></h3>
+  <p class="muted">{{ listing.get_kind_display }} · {{ listing.province.name }}</p>
+  <p class="num"><strong>{{ listing.quantity|num }} {{ listing.get_unit_display }}</strong>{% if listing.price_kz %} · {{ listing.price_kz|num }} Kz/{{ listing.get_unit_display }}{% endif %}</p>
+  {% if listing.reputation %}<p class="muted">{{ listing.reputation }}</p>{% endif %}
+</article>

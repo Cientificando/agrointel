@@ -1,0 +1,2 @@
+{# Etiqueta de estado (AG-06 §5): nunca só cor — leva sempre a palavra. Variáveis: status, label. #}
+<span class="tag tag-{% if status == 'pending_review' %}pending{% else %}{{ status }}{% endif %}">{{ label }}</span>

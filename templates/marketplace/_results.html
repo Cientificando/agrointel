@@ -1,0 +1,4 @@
+{% load i18n %}
+<div id="resultados" class="grid" aria-live="polite">
+{% for listing in listings %}{% include "components/listing_card.html" %}{% empty %}<p class="muted">{% translate "Nenhum anúncio encontrado com estes filtros." %}</p>{% endfor %}
+</div>

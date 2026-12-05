@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Início" %}{% endblock %}
+{% block content %}
+<h1>{% blocktranslate with name=user.full_name %}Olá, {{ name }}{% endblocktranslate %}</h1>
+{% if not user.phone_verified %}
+  {% translate "Confirme o seu número de telefone para poder publicar anúncios." as t %}{% include "components/alert.html" with severity="warning" title=t %}
+  <p><a class="btn btn-secondary" href="{% url 'web:otp' %}">{% translate "Confirmar telefone" %}</a></p>
+{% endif %}
+<h2>{% translate "Alertas" %}</h2>
+{% for alert in alerts %}{% include "components/alert.html" with severity=alert.severity title=alert.message %}{% empty %}<p class="muted">{% translate "Sem alertas ativos para as suas explorações." %}</p>{% endfor %}
+{% if farms_without_location %}
+  {% translate "Há explorações sem localização: adicione a localização para receber alertas de clima." as t %}{% include "components/alert.html" with severity="info" title=t %}
+{% endif %}
+<h2>{% translate "Tarefas" %}</h2>
+{% if is_farmer %}{% if seasons %}<div class="grid">{% for season in seasons %}{% include "components/season_card.html" %}{% endfor %}</div>
+{% else %}<p class="muted">{% translate "Ainda não tem campanhas em curso." %} <a href="{% url 'web:farm-list' %}">{% translate "Abrir o caderno de campo" %}</a></p>{% endif %}{% endif %}
+{% if pending_offers %}<p class="card">{% blocktranslate count n=pending_offers %}Tem {{ n }} proposta por responder.{% plural %}Tem {{ n }} propostas por responder.{% endblocktranslate %} <a href="{% url 'web:my-listings' %}">{% translate "Ver propostas" %}</a></p>{% endif %}
+{% if is_agronomist %}<p class="card">{% blocktranslate count n=queue_size %}{{ n }} diagnóstico à espera de técnico.{% plural %}{{ n }} diagnósticos à espera de técnico.{% endblocktranslate %} <a href="{% url 'web:review-queue' %}">{% translate "Abrir a fila" %}</a></p>{% endif %}
+{% endblock %}

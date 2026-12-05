@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static i18n %}<!doctype html>
 <html lang="pt">
 <head>
   <meta charset="utf-8">
@@ -29,7 +29,7 @@
 <body>
   <header>
     <img src="{% static 'brand/agrointel-logo-horizontal-negativo.svg' %}" alt="AgroIntel">
-    <nav><a href="/api/docs/">API</a><a href="/admin/">Administração</a><a href="/health/">Estado</a></nav>
+    <nav><a href="{% url 'web:login' %}">{% translate "Entrar" %}</a><a href="{% url 'web:register' %}">{% translate "Criar conta" %}</a><a href="/api/docs/">API</a></nav>
   </header>
   <main>
     <h1>Inteligência para quem cultiva.</h1>
@@ -41,8 +41,8 @@
       <div class="card"><b>Movimentar</b><span>Insumos agregados e frete por rota (fase 3).</span></div>
     </div>
     <div class="actions">
-      <a class="btn primary" href="/api/docs/">Explorar a API</a>
-      <a class="btn secondary" href="/admin/">Painel de gestão</a>
+      <a class="btn primary" href="{% url 'web:register' %}">{% translate "Criar conta" %}</a>
+      <a class="btn secondary" href="{% url 'web:login' %}">{% translate "Entrar" %}</a>
     </div>
   </main>
 </body>

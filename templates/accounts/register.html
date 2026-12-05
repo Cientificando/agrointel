@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Criar conta" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Criar conta" %}</h1>
+<div class="card" style="max-width:520px">
+  {% translate "Criar conta" as submit %}{% include "components/form.html" with form=form submit=submit %}
+  <p class="muted">{% translate "Agentes de campo, técnicos e instituições financeiras são registados pela equipa AgroIntel." %}</p>
+</div>
+{% endblock %}

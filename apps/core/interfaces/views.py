@@ -1,6 +1,5 @@
 from django.db import connection
-from django.http import HttpRequest, HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.http import HttpRequest, JsonResponse
 
 
 def health(request: HttpRequest) -> JsonResponse:
@@ -12,7 +11,3 @@ def health(request: HttpRequest) -> JsonResponse:
     except Exception:  # pragma: no cover - só falha com a base de dados em baixo
         db_ok = False
     return JsonResponse({"status": "ok" if db_ok else "degraded", "database": db_ok}, status=200 if db_ok else 503)
-
-
-def home(request: HttpRequest) -> HttpResponse:
-    return render(request, "home.html")

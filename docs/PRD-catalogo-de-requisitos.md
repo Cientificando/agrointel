@@ -121,3 +121,11 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-15.3 | Isolamento: só se sincroniza o que pertence ao utilizador | M | Push sobre registo alheio devolve `not_found`; o pull nunca inclui registos de outros |
 | PRD-15.4 | As eliminações propagam-se por marcação lógica (`deleted_at`) | M | Eliminar uma exploração marca as parcelas, campanhas, atividades e colheitas; o pull devolve-as com `deleted: true` |
 
+## PRD-16 · Web do produtor e da equipa
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-16.1 | Cada ecrã responde ao perfil certo e é recusado ao errado, com navegação por perfil (AG-05 §4) | M | 200 ao perfil certo; 403 (ou 404 para objetos alheios) ao errado; anónimo é redirecionado para "Entrar" |
+| PRD-16.2 | Formulários com erros de domínio mostram a mensagem do `DomainError` | M | A mensagem em português aparece no próprio formulário |
+| PRD-16.3 | Sem dependências de CDN | M | Nenhum `script`, `link` ou `img` aponta para outro domínio; htmx e Inter alojados em `static/` |
+

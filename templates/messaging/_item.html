@@ -1,0 +1,5 @@
+{% load i18n %}
+<div class="card row" id="n-{{ n.pk }}">
+  <span>{% if not n.read_at %}<strong>{{ n.body }}</strong>{% else %}{{ n.body }}{% endif %}<br><span class="muted">{{ n.created_at|date:"d/m/Y H:i" }}</span></span>
+  {% if not n.read_at %}<form method="post" action="{% url 'web:notification-read' n.pk %}" hx-post="{% url 'web:notification-read' n.pk %}" hx-target="#n-{{ n.pk }}" hx-swap="outerHTML">{% csrf_token %}<button class="btn btn-text btn-small">{% translate "Marcar como lida" %}</button></form>{% endif %}
+</div>

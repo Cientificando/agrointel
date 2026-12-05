@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Notificações" %}{% endblock %}
+{% block content %}
+<div class="row"><h1>{% translate "Notificações" %}</h1>
+<form method="post" action="{% url 'web:notifications-read-all' %}">{% csrf_token %}<button class="btn btn-text">{% translate "Marcar todas como lidas" %}</button></form></div>
+{% for n in items %}{% include "messaging/_item.html" %}{% empty %}<p class="muted">{% translate "Sem notificações." %}</p>{% endfor %}
+{% endblock %}

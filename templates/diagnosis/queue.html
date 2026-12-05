@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Fila do técnico" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Fila do técnico" %}</h1>
+{% for row in rows %}{% with d=row.d form=row.form %}
+  <article class="card">
+    <div class="row"><strong>{{ d.created_at|date:"d/m/Y H:i" }}{% if d.crop %} · {{ d.crop.name }}{% endif %}</strong><span class="muted num">{% translate "confiança" %} {{ d.confidence }} · {{ d.model_version|default:"—" }}</span></div>
+    {% if d.image %}<img src="{{ d.image.url }}" alt="{% translate 'Fotografia enviada pelo produtor' %}" style="max-width:100%;max-height:320px;border-radius:6px">{% endif %}
+    <form method="post" action="{% url 'web:review' d.pk %}">{% csrf_token %}
+      {% for field in form %}{% include "components/field.html" %}{% endfor %}
+      {% translate "Guardar revisão" as l %}{% include "components/button.html" with label=l %}
+    </form>
+  </article>
+{% endwith %}{% empty %}<p class="muted">{% translate "Não há diagnósticos à espera." %}</p>{% endfor %}
+{% endblock %}

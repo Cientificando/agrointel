@@ -1,0 +1,7 @@
+{# Cartão de campanha (AG-06 §5): cultura, parcela, estado (cor + palavra), próxima tarefa. Variável: season. #}
+{% load i18n agrointel %}
+<article class="card">
+  <div class="row"><h3><a href="{% url 'web:season-detail' season.pk %}">{{ season.crop.name }}{% if season.variety %} · {{ season.variety }}{% endif %}</a></h3>{% include "components/status_tag.html" with status=season.status label=season.get_status_display %}</div>
+  <p class="muted">{{ season.plot.farm.name }} · {{ season.plot.name }} ({{ season.plot.area_ha|num }} ha)</p>
+  {% if season.expected_harvest_date and season.status == "active" %}<p>{% translate "Colheita prevista" %}: {{ season.expected_harvest_date|date:"d/m/Y" }}</p>{% endif %}
+</article>

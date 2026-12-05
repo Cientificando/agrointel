@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Diagnóstico" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Diagnóstico por fotografia" %}</h1>
+<section class="card">
+  {% translate "Enviar fotografia" as submit %}{% include "components/form.html" with form=form submit=submit multipart=True %}
+  <p class="muted">{% translate "Quando a confiança é baixa, um técnico revê a fotografia antes de mostrar qualquer tratamento." %}</p>
+</section>
+<h2>{% translate "Histórico" %}</h2>
+{% for row in history %}
+  <article class="card">
+    <div class="row"><strong>{% if row.d.pest %}{{ row.d.pest.name }}{% else %}{% translate "A aguardar técnico" %}{% endif %}</strong>{% include "components/status_tag.html" with status=row.d.status label=row.d.get_status_display %}</div>
+    <p class="muted">{{ row.d.created_at|date:"d/m/Y H:i" }}{% if row.d.crop %} · {{ row.d.crop.name }}{% endif %}</p>
+    {% if row.d.reviewer_notes %}<p>{{ row.d.reviewer_notes }}</p>{% endif %}
+    {% for t in row.treatments %}
+      <div class="alert {% if t.is_chemical %}alert-warning{% else %}alert-info{% endif %}"><strong>{{ t.title }}</strong><span>{{ t.instructions }}</span>
+        {% if t.is_chemical %}<p><strong>{% translate "Cuidados de segurança" %}:</strong> {{ t.safety_notes }}</p>{% endif %}
+        <p class="muted">{% translate "Validado por" %} {{ t.validated_by }}</p></div>
+    {% endfor %}
+  </article>
+{% empty %}<p class="muted">{% translate "Ainda não enviou fotografias." %}</p>{% endfor %}
+{% endblock %}

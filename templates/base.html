@@ -1,0 +1,40 @@
+{% load static i18n %}<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AgroIntel{% endblock %} · AgroIntel</title>
+  <link rel="icon" href="{% static 'brand/agrointel-simbolo.svg' %}">
+  <link rel="stylesheet" href="{% static 'brand/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a class="skip" href="#conteudo">{% translate "Saltar para o conteúdo" %}</a>
+  <header class="topbar">
+    <a href="{% url 'web:home' %}"><img src="{% static 'brand/agrointel-logo-horizontal-negativo.svg' %}" alt="AgroIntel"></a>
+    {% if user.is_authenticated %}
+      <div class="row">
+        {% include "components/sync_indicator.html" %}
+        <span class="who">{{ user.full_name }}</span>
+        <form method="post" action="{% url 'web:logout' %}">{% csrf_token %}<button class="btn btn-text btn-small" style="color:#fff">{% translate "Sair" %}</button></form>
+      </div>
+    {% else %}
+      <nav class="row"><a class="btn btn-text" style="color:#fff" href="{% url 'web:login' %}">{% translate "Entrar" %}</a><a class="btn btn-primary btn-small" href="{% url 'web:register' %}">{% translate "Criar conta" %}</a></nav>
+    {% endif %}
+  </header>
+  {% if user.is_authenticated %}
+  <nav class="nav" aria-label="{% translate 'Navegação principal' %}">
+    <ul>
+      {% for item in nav_items %}
+        <li><a href="{% url item.url_name %}" {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}{% if item.badge %}<span class="badge" aria-label="{% translate 'não lidas' %}">{{ item.badge }}</span>{% endif %}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+  <main id="conteudo">
+    {% if messages %}<ul class="messages">{% for m in messages %}<li class="alert alert-info" role="status">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

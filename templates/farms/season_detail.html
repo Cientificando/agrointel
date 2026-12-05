@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load i18n agrointel %}
+{% block title %}{{ season.crop.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'web:farm-detail' season.plot.farm.pk %}">← {{ season.plot.farm.name }}</a></p>
+<div class="row"><h1>{{ season.crop.name }}{% if season.variety %} · {{ season.variety }}{% endif %}</h1>{% include "components/status_tag.html" with status=season.status label=season.get_status_display %}</div>
+<p class="muted">{{ season.plot.name }} · {{ season.plot.area_ha|num }} ha{% if season.planting_date %} · {% translate "sementeira" %} {{ season.planting_date|date:"d/m/Y" }}{% endif %}</p>
+<section class="card">
+  <h2>{% translate "Números da campanha" %}</h2>
+  <div class="grid num">
+    <div><span class="muted">{% translate "Produtividade" %}</span><br><strong>{{ metrics.yield_kg_per_ha|num }} kg/ha</strong></div>
+    <div><span class="muted">{% translate "Custo por hectare" %}</span><br><strong>{{ metrics.cost_per_ha_kz|num }} Kz/ha</strong></div>
+    <div><span class="muted">{% translate "Custo por kg" %}</span><br><strong>{% if metrics.cost_per_kg_kz is not None %}{{ metrics.cost_per_kg_kz|num }} Kz/kg{% else %}—{% endif %}</strong></div>
+    <div><span class="muted">{% translate "Taxa de perdas" %}</span><br><strong>{% if metrics.loss_rate is not None %}{{ metrics.loss_rate|num }}{% else %}—{% endif %}</strong></div>
+  </div>
+</section>
+<section class="card"><h2>{% translate "Atividades" %}</h2>{% include "farms/_activities.html" %}</section>
+<section class="card">
+  <h2>{% translate "Colheitas" %}</h2>
+  <ul>{% for h in season.harvests.all %}<li class="num">{{ h.date|date:"d/m/Y" }} · {{ h.quantity_kg|num }} kg ({{ h.get_quality_display }}) · {% translate "perdas" %} {{ h.lost_kg|num }} kg</li>{% empty %}<li class="muted">{% translate "Sem colheitas registadas." %}</li>{% endfor %}</ul>
+  {% if harvest_form.non_field_errors %}<div class="form-errors" role="alert">{% for e in harvest_form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  {% if season.status != "lost" %}
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="harvest">
+    {% for field in harvest_form %}{% include "components/field.html" %}{% endfor %}
+    {% translate "Registar colheita" as l %}{% include "components/button.html" with label=l %}
+  </form>
+  {% endif %}
+</section>
+{% if season.status == "planned" or season.status == "active" %}
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="lost">
+  <div class="field"><label for="motivo">{% translate "Motivo da perda (opcional)" %}</label><input id="motivo" name="reason" maxlength="500"></div>
+  {% translate "Marcar campanha como perdida" as l %}{% include "components/button.html" with label=l kind="danger" %}
+</form>
+{% endif %}
+{% endblock %}

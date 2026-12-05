@@ -1,0 +1,14 @@
+{% load i18n %}
+<section id="conversa" class="card">
+  <div class="chat" aria-live="polite">
+    {% for m in chat %}<div class="bubble {{ m.role }}">{{ m.content }}{% if m.citations %}<div class="citations">{% translate "Fontes" %}: {% for c in m.citations %}[{{ forloop.counter }}] {{ c.title }} — {{ c.source }}{% if not forloop.last %}; {% endif %}{% endfor %}</div>{% endif %}</div>
+    {% empty %}<p class="muted">{% translate "Faça uma pergunta sobre a sua cultura, o solo ou a colheita." %}</p>{% endfor %}
+  </div>
+  {% if conversation %}{% url 'web:assistant-conversation' conversation.pk as action %}{% else %}{% url 'web:assistant' as action %}{% endif %}
+  <form method="post" action="{{ action }}" hx-post="{{ action }}" hx-target="#conversa" hx-swap="outerHTML" novalidate style="margin-top:16px">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    {% include "components/field.html" with field=form.question %}
+    {% translate "Perguntar" as l %}{% include "components/button.html" with label=l %}
+  </form>
+</section>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load i18n agrointel %}
+{% block title %}{% translate "Encomendas" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'web:market' %}">← {% translate "Mercado" %}</a></p>
+<h1>{% translate "Encomendas" %}</h1>
+<div class="table-wrap"><table>
+<thead><tr><th>{% translate "Anúncio" %}</th><th>{% translate "Vendedor" %}</th><th>{% translate "Comprador" %}</th><th>{% translate "Quantidade" %}</th><th>{% translate "Total" %}</th><th>{% translate "Estado" %}</th></tr></thead>
+<tbody>{% for o in orders %}<tr><td>{{ o.offer.listing.title }}</td><td>{{ o.seller.full_name }}</td><td>{{ o.buyer.full_name }}</td><td class="num">{{ o.quantity|num }} {{ o.get_unit_display }}</td><td class="num">{{ o.total_kz|num:2 }} Kz</td><td>{% include "components/status_tag.html" with status=o.status label=o.get_status_display %}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">{% translate "Sem encomendas." %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load i18n agrointel %}
+{% block title %}{% translate "Campo" %}{% endblock %}
+{% block content %}
+<h1>{% translate "As minhas explorações" %}</h1>
+<div class="grid">
+{% for farm in farms %}
+  <article class="card">
+    <h3><a href="{% url 'web:farm-detail' farm.pk %}">{{ farm.name }}</a></h3>
+    <p class="muted">{{ farm.province.name }}{% if farm.municipality %} · {{ farm.municipality.name }}{% endif %} · <span class="num">{{ farm.total_area_ha|num }} ha</span></p>
+    {% if farm.latitude is None %}{% translate "Adicione a localização para receber alertas de clima." as t %}{% include "components/alert.html" with severity="info" title=t %}{% endif %}
+  </article>
+{% empty %}<p class="muted">{% translate "Ainda não registou explorações." %}</p>{% endfor %}
+</div>
+<section class="card">
+  <h2>{% translate "Nova exploração" %}</h2>
+  {% translate "Criar exploração" as submit %}{% include "components/form.html" with form=form submit=submit %}
+</section>
+{% endblock %}

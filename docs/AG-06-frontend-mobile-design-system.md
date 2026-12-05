@@ -61,6 +61,10 @@ Barra inferior com cinco destinos: **Início** (alertas e tarefas do dia), **Cam
 | Cartão de anúncio | Foto, título, quantidade, preço/unidade, província | Preço em Kz com unidade |
 | Indicador de sincronização | Guardado localmente, A sincronizar, Sincronizado, Erro | Sempre visível na barra superior |
 
+### Implementação web (F1.8)
+
+Django templates + HTMX 2 (alojado em `static/vendor/`), fonte Inter alojada em `static/fonts/` (sem CDN), tokens do AG-08 em `static/brand/tokens.css` e componentes em `templates/components/` (botão, campo, cartão de campanha, etiqueta de estado, alerta, cartão de anúncio, indicador de estado). Ecrãs: entrar, registar e OTP; início; explorações → parcelas → campanhas; diagnóstico e fila do técnico; mercado (feed com filtros, anúncio, propostas, encomendas); preços; assistente; notificações; conta, consentimentos e exportação. A navegação depende do perfil (AG-05 §4). Os números usam espaço como separador de milhares e vírgula decimal (filtro `num`).
+
 ## 6. Acessibilidade e língua
 
 - Textos revistos para nível de leitura básico; termos do glossário AG-01.

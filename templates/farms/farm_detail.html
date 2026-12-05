@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n agrointel %}
+{% block title %}{{ farm.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'web:farm-list' %}">← {% translate "Explorações" %}</a></p>
+<h1>{{ farm.name }}</h1>
+<p class="muted">{{ farm.province.name }}{% if farm.municipality %} · {{ farm.municipality.name }}{% endif %}</p>
+{% if farm.latitude is None %}{% translate "Adicione a localização da exploração para receber alertas de clima." as t %}{% include "components/alert.html" with severity="info" title=t %}{% endif %}
+<h2>{% translate "Parcelas" %}</h2>
+{% for plot in plots %}
+  <section class="card">
+    <div class="row"><h3>{{ plot.name }}</h3><span class="num muted">{{ plot.area_ha|num }} ha · {{ plot.get_irrigation_display }}</span></div>
+    <div class="grid">{% for season in plot.seasons.all %}{% include "components/season_card.html" %}{% endfor %}</div>
+    <details><summary class="btn btn-text">{% translate "Nova campanha nesta parcela" %}</summary>
+      {% url 'web:season-create' plot.pk as action %}{% translate "Criar campanha" as submit %}{% include "components/form.html" with form=season_form submit=submit action=action kind="secondary" %}
+    </details>
+  </section>
+{% empty %}<p class="muted">{% translate "Ainda não há parcelas nesta exploração." %}</p>{% endfor %}
+<section class="card">
+  <h2>{% translate "Nova parcela" %}</h2>
+  {% translate "Criar parcela" as submit %}{% include "components/form.html" with form=form submit=submit %}
+</section>
+{% endblock %}

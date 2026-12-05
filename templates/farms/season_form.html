@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Nova campanha" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'web:farm-detail' plot.farm.pk %}">← {{ plot.farm.name }}</a></p>
+<h1>{% translate "Nova campanha" %} · {{ plot.name }}</h1>
+<div class="card">{% url 'web:season-create' plot.pk as action %}{% translate "Criar campanha" as submit %}{% include "components/form.html" with form=form submit=submit action=action %}</div>
+{% endblock %}

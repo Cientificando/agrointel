@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n agrointel %}
+{% block title %}{{ listing.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'web:market' %}">← {% translate "Mercado" %}</a></p>
+<h1>{{ listing.title }}</h1>
+<p class="muted">{{ listing.get_kind_display }} · {{ listing.province.name }}{% if listing.crop %} · {{ listing.crop.name }}{% endif %} · {{ listing.owner.full_name }}</p>
+{% if listing.reputation %}<p>{{ listing.reputation }}</p>{% endif %}
+<p class="num"><strong>{{ listing.quantity|num }} {{ listing.get_unit_display }}</strong>{% if listing.price_kz %} · {{ listing.price_kz|num }} Kz/{{ listing.get_unit_display }}{% endif %}</p>
+{% if listing.description %}<p>{{ listing.description|linebreaksbr }}</p>{% endif %}
+<h2>{% if is_owner %}{% translate "Propostas recebidas" %}{% else %}{% translate "As minhas propostas" %}{% endif %}</h2>
+{% for offer in offers %}
+  <div class="card row"><span class="num">{{ offer.quantity|num }} {{ listing.get_unit_display }} · {{ offer.price_kz|num }} Kz{% if is_owner %} · {{ offer.author.full_name }}{% endif %}</span>
+  {% include "components/status_tag.html" with status=offer.status label=offer.get_status_display %}
+  {% if is_owner and offer.status == "pending" %}<span>
+    <form method="post" action="{% url 'web:offer-decision' offer.pk 'aceitar' %}" style="display:inline">{% csrf_token %}<button class="btn btn-primary btn-small">{% translate "Aceitar" %}</button></form>
+    <form method="post" action="{% url 'web:offer-decision' offer.pk 'recusar' %}" style="display:inline">{% csrf_token %}<button class="btn btn-text btn-small">{% translate "Recusar" %}</button></form></span>{% endif %}
+  </div>
+{% empty %}<p class="muted">{% translate "Sem propostas." %}</p>{% endfor %}
+{% if not is_owner and listing.status == "active" %}
+<section class="card"><h2>{% translate "Fazer proposta" %}</h2>{% translate "Enviar proposta" as submit %}{% include "components/form.html" with form=form submit=submit %}</section>
+{% endif %}
+{% endblock %}

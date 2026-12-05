@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Mercado" %}{% endblock %}
+{% block content %}
+<div class="row"><h1>{% translate "Mercado" %}</h1><span><a class="btn btn-secondary btn-small" href="{% url 'web:my-listings' %}">{% translate "Os meus anúncios" %}</a> <a class="btn btn-text btn-small" href="{% url 'web:orders' %}">{% translate "Encomendas" %}</a></span></div>
+<form method="get" class="card" hx-get="{% url 'web:market' %}" hx-target="#resultados" hx-trigger="change, submit" hx-push-url="true">
+  <div class="grid">{% for field in form %}{% include "components/field.html" %}{% endfor %}</div>
+  {% translate "Filtrar" as l %}{% include "components/button.html" with label=l kind="secondary" %}
+</form>
+{% include "marketplace/_results.html" %}
+{% endblock %}

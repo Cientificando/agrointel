@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n agrointel %}
+{% block title %}{% translate "Os meus anúncios" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'web:market' %}">← {% translate "Mercado" %}</a></p>
+<h1>{% translate "Os meus anúncios" %}</h1>
+{% if pending %}<h2>{% translate "Propostas por responder" %}</h2>
+{% for offer in pending %}<div class="card row"><span>{{ offer.listing.title }} · <span class="num">{{ offer.quantity|num }} · {{ offer.price_kz|num }} Kz</span> · {{ offer.author.full_name }}</span>
+  <span><form method="post" action="{% url 'web:offer-decision' offer.pk 'aceitar' %}" style="display:inline">{% csrf_token %}<button class="btn btn-primary btn-small">{% translate "Aceitar" %}</button></form>
+  <form method="post" action="{% url 'web:offer-decision' offer.pk 'recusar' %}" style="display:inline">{% csrf_token %}<button class="btn btn-text btn-small">{% translate "Recusar" %}</button></form></span></div>{% endfor %}{% endif %}
+<div class="grid">{% for listing in listings %}{% include "components/listing_card.html" %}{% empty %}<p class="muted">{% translate "Ainda não publicou anúncios." %}</p>{% endfor %}</div>
+<section class="card"><h2>{% translate "Novo anúncio" %}</h2>{% translate "Publicar" as submit %}{% include "components/form.html" with form=form submit=submit %}</section>
+{% endblock %}

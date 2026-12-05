@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load i18n agrointel %}
+{% block title %}{% translate "Preços" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Preços de referência" %}</h1>
+<form method="get" class="card" novalidate><div class="grid">{% for field in form %}{% include "components/field.html" %}{% endfor %}</div>{% translate "Ver preços" as l %}{% include "components/button.html" with label=l %}</form>
+{% if summary %}<section class="card num"><h2>{% translate "Últimos 30 dias (por kg)" %}</h2>
+  {% if summary.count %}<p>{% translate "Mínimo" %}: <strong>{{ summary.minimum|num }} Kz</strong> · {% translate "Mediana" %}: <strong>{{ summary.median|num }} Kz</strong> · {% translate "Máximo" %}: <strong>{{ summary.maximum|num }} Kz</strong> ({{ summary.count }} {% translate "registos" %})</p>
+  {% else %}<p class="muted">{% translate "Sem preços registados neste período." %}</p>{% endif %}</section>{% endif %}
+<div class="table-wrap"><table>
+<thead><tr><th>{% translate "Data" %}</th><th>{% translate "Produto" %}</th><th>{% translate "Mercado" %}</th><th>{% translate "Preço" %}</th><th>{% translate "Fonte" %}</th></tr></thead>
+<tbody>{% for p in recent %}<tr><td>{{ p.observed_on|date:"d/m/Y" }}</td><td>{{ p.crop.name }}</td><td>{{ p.market }}, {{ p.province.name }}</td><td class="num">{{ p.price_kz|num }} Kz/{{ p.get_unit_display }}</td><td>{{ p.get_source_display }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">{% translate "Sem preços registados." %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

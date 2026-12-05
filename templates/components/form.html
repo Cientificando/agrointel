@@ -1,0 +1,9 @@
+{# Formulário completo: erros gerais (incluindo DomainError, PRD-16.2) e campos. Variáveis: form, submit, action, multipart. #}
+{% load i18n %}
+<form method="post" {% if action %}action="{{ action }}"{% endif %} {% if multipart %}enctype="multipart/form-data"{% endif %} novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-errors" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+  {% for field in form.visible_fields %}{% include "components/field.html" %}{% endfor %}
+  {% include "components/button.html" with label=submit kind=kind %}
+</form>

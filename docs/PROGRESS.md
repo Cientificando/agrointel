@@ -30,8 +30,8 @@ Ruff, formatação, mypy, migrações e OpenAPI verdes; pytest: 60 testes, cober
 | F1.4 · Sincronização offline | Feito | PRD-03.8, PRD-15.1–15.4 |  c3b6e56 |
 | F1.5 · OTP e exportação de dados | Feito | PRD-01.4, PRD-01.7 |  5d00a50 |
 | F1.6 · Assistente agronómico | Feito | PRD-13.1–13.4 |  92bbbf5 |
-| F1.7 · Serviço de IA | Feito | PRD-04.7, PRD-04.8 | |
-| F1.8 · Web do produtor e da equipa | Por fazer | PRD-16.1–16.3 | |
+| F1.7 · Serviço de IA | Feito | PRD-04.7, PRD-04.8 |  cca0c54 |
+| F1.8 · Web do produtor e da equipa | Feito | PRD-16.1–16.3 | |
 | F1.9 · Bot WhatsApp | Por fazer | PRD-17.1–17.3 | |
 | F1.10 · App Flutter do produtor | Por fazer | PRD-18.1–18.3 | |
 | F2.1 · Encomendas completas e reputação | Por fazer | PRD-07.5, 07.7, 07.8 | |

@@ -1,0 +1,16 @@
+{% load i18n agrointel %}
+<div id="atividades">
+  <div class="table-wrap"><table>
+    <thead><tr><th>{% translate "Data" %}</th><th>{% translate "Atividade" %}</th><th>{% translate "Custo" %}</th><th>{% translate "Dias" %}</th></tr></thead>
+    <tbody>{% for a in season.activities.all %}<tr><td>{{ a.date|date:"d/m/Y" }}</td><td>{{ a.get_kind_display }}{% if a.description %} · {{ a.description }}{% endif %}</td><td class="num">{{ a.cost_kz|num }} Kz</td><td class="num">{{ a.labor_days|num }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="muted">{% translate "Sem atividades registadas." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if season.status != "harvested" and season.status != "lost" %}
+  <form method="post" hx-post="{% url 'web:season-detail' season.pk %}" hx-target="#atividades" hx-swap="outerHTML" novalidate style="margin-top:16px">
+    {% csrf_token %}<input type="hidden" name="action" value="activity">
+    {% if activity_form.non_field_errors %}<div class="form-errors" role="alert">{% for e in activity_form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    {% for field in activity_form %}{% include "components/field.html" %}{% endfor %}
+    {% translate "Registar atividade" as l %}{% include "components/button.html" with label=l kind="secondary" %}
+  </form>
+  {% endif %}
+</div>

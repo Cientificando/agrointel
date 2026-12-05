@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Assistente" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Assistente agronómico" %}</h1>
+<p class="muted">{% translate "Responde só com base em fichas técnicas validadas por técnicos e indica sempre a fonte. Sem fonte, sugere falar com um técnico." %}</p>
+{% include "advisory/_chat.html" %}
+{% if conversations %}<h2>{% translate "Conversas anteriores" %}</h2><ul>{% for c in conversations %}<li><a href="{% url 'web:assistant-conversation' c.pk %}">{{ c.title }}</a> <span class="muted">{{ c.updated_at|date:"d/m/Y" }}</span></li>{% endfor %}</ul>{% endif %}
+{% endblock %}
