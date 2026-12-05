@@ -93,6 +93,15 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-08.6 | Funcionalidades de F2/F3 atrás de feature flags desligadas por omissão (ADR-011) | Com a flag desligada, o endpoint devolve 404 |
 | PRD-08.7 | Eventos de domínio só disparam depois do commit da transação | Num rollback, nenhum subscritor é chamado |
 
+## PRD-13 · Assistente agronómico
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-13.1 | Cada resposta tem citações das fontes usadas, ou recusa | M | Sem excertos relevantes a resposta é "não tenho fonte validada" e sugere um técnico; com excertos, a resposta lista as fontes |
+| PRD-13.2 | Documentos não validados nunca são usados | M | Um documento em rascunho nunca aparece nas citações |
+| PRD-13.3 | Histórico de conversas por utilizador, isolado | M | Conversa de outro utilizador devolve 404 |
+| PRD-13.4 | Limite de 30 perguntas por hora por utilizador | M | A 31.ª pergunta na mesma hora devolve 429 |
+
 ## PRD-14 · Mensagens e notificações
 
 | ID | Requisito | Prior. | Aceitação |

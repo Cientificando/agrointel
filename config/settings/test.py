@@ -18,3 +18,4 @@ WHATSAPP_PHONE_ID = ""
 SMS_HTTP_URL = ""
 WEATHER_PROVIDER = "apps.climate.infrastructure.weather.FakeWeatherProvider"
 PRIVATE_STORAGE_ROOT = str(BASE_DIR / ".test-private")  # noqa: F405
+ANTHROPIC_API_KEY = ""

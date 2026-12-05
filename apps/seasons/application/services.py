@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import Any
 
 from django.db import transaction
 from django.db.models import Sum
@@ -120,10 +121,12 @@ class ActiveFarm:
     crop_ids: frozenset[int]
 
 
-def active_farms(*, municipality_id: int | None = None) -> list[ActiveFarm]:
+def active_farms(*, municipality_id: int | None = None, owner_id: Any = None) -> list[ActiveFarm]:
     qs = Season.objects.filter(status=SeasonStatus.ACTIVE.value).select_related("plot__farm")
     if municipality_id is not None:
         qs = qs.filter(plot__farm__municipality_id=municipality_id)
+    if owner_id is not None:
+        qs = qs.filter(plot__farm__owner_id=owner_id)
     farms: dict[str, ActiveFarm] = {}
     for season in qs:
         farm = season.plot.farm

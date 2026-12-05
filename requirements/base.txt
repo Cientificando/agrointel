@@ -9,3 +9,5 @@ Pillow==12.3.0
 # F1 · Assíncrono (ADR-012)
 celery[redis]==5.7.0
 redis==8.1.0
+# F1.6 · Ingestão de PDF na base de conhecimento
+pypdf==7.1.1

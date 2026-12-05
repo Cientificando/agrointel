@@ -76,7 +76,7 @@ def test_otp_request_rate_limited_prd_01_4(api, unverified):
     for _ in range(3):
         assert api.post(REQ).status_code == 202
     r = api.post(REQ)
-    assert r.status_code == 400 and r.json()["code"] == "otp_rate_limited"
+    assert r.status_code == 429 and r.json()["code"] == "otp_rate_limited"
     assert PhoneOTP.objects.filter(consumed_at__isnull=True).count() == 1  # só o último fica ativo
 
 

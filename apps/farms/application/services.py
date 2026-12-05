@@ -4,7 +4,7 @@ from django.db import transaction
 
 from apps.core.domain.errors import DomainError
 from apps.farms.domain import rules
-from apps.farms.infrastructure.django.models import Farm, Plot
+from apps.farms.infrastructure.django.models import Crop, Farm, Plot
 
 
 def _check_farm(*, province, municipality, latitude, longitude) -> None:
@@ -50,3 +50,8 @@ def save_plot(*, farm: Farm, user, plot: Plot | None = None, **data) -> Plot:
     rules.validate_geojson_polygon(plot.geometry)
     plot.save()
     return plot
+
+
+def crop_names(crop_ids) -> list[str]:
+    """Nomes das culturas do catálogo, para outros contextos (ex.: assistente)."""
+    return sorted(Crop.objects.filter(pk__in=list(crop_ids)).values_list("name", flat=True))

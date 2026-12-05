@@ -43,6 +43,8 @@ Cada revisão do técnico (confirmado / corrigido) gera um exemplo rotulado. Ret
 | Citações | Cada resposta indica a fonte; sem fonte, o assistente diz que não sabe e sugere contacto com técnico |
 | Limites | Não prescreve doses fora das fichas validadas; não responde a temas fora da agricultura |
 
+**Implementação (F1.6, ADR-013).** A base começa vazia: os documentos entram com `python manage.py ingest_knowledge <pasta>` (`.md`, `.txt`, `.pdf`) em estado de rascunho e só são usados depois de validados no painel, com o nome do técnico validador. O assistente responde apenas com base nos excertos recuperados, em português, cita as fontes, recusa temas fora da agricultura e, sem excertos relevantes, diz que não tem fonte validada e sugere contactar um técnico. Limite: 30 perguntas por hora por utilizador.
+
 ## 3. Motor de alertas
 
 Alertas determinísticos, por regras explícitas e auditáveis — não por modelo opaco.

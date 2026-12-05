@@ -23,6 +23,7 @@ Cada decisão estrutural fica registada aqui antes de entrar no código. Estados
 | ADR-010 | SQLite em desenvolvimento local, PostgreSQL em staging e produção | Aceite | 29-11-2026 |
 | ADR-011 | Construção antecipada de F2/F3 atrás de feature flags | Aceite | 05-12-2026 |
 | ADR-012 | Celery + Redis, com modo eager em desenvolvimento e testes | Aceite | 05-12-2026 |
+| ADR-013 | Recuperação do assistente por palavras-chave (BM25) e texto integral em PostgreSQL; pgvector preparado | Aceite | 05-12-2026 |
 
 ## ADR-001 · Monólito modular em Django
 
@@ -95,3 +96,10 @@ Cada decisão estrutural fica registada aqui antes de entrar no código. Estados
 **Contexto.** Notificações, alertas, exportações e sincronização precisam de trabalho assíncrono (AG-02 §1). O Redis não corre nativamente no Windows, onde a equipa desenvolve (ADR-010).
 **Decisão.** Celery 5 com Redis como broker (`REDIS_URL`). Em desenvolvimento e testes, `CELERY_TASK_ALWAYS_EAGER=True`: as tarefas correm no próprio processo, sem Redis. Em produção, worker e beat correm em contentores Linux. As tarefas são idempotentes e recebem o ID do objeto, nunca o objeto. Os eventos de domínio (AG-01 §4) usam um despachante simples em `apps/core` (`publish`/`subscribe`), chamado em `transaction.on_commit`; não se usa Kafka nem outro broker de eventos.
 **Consequências.** O ambiente local continua a correr só com Python. Comportamentos que dependem de concorrência real entre workers só se observam em staging.
+
+## ADR-013 · Recuperação do assistente sem embeddings obrigatórios
+
+**Contexto.** O AG-04 §2 prevê pesquisa semântica com pgvector. A base de conhecimento começa vazia, cresce com fichas validadas e o desenvolvimento corre em SQLite no Windows (ADR-010), onde o pgvector não existe.
+**Decisão.** A recuperação é uma porta `Retriever` com dois adaptadores: `KeywordRetriever` (BM25 em Python, funciona em SQLite) e `PostgresFullTextRetriever` (pesquisa de texto integral com a configuração `portuguese`). O pgvector fica preparado: um terceiro adaptador entra quando a base tiver volume que o justifique e houver PostgreSQL com a extensão, sem mudar o domínio. O LLM é outra porta (`LLMProvider`): `Fake` extrativo (devolve o excerto mais relevante com a fonte) e `Anthropic` (só com `ANTHROPIC_API_KEY`; modelo em `ANTHROPIC_MODEL`). Só documentos com estado "validado" e autor validador identificado são pesquisados.
+**Consequências.** O assistente funciona sem chaves nem extensões. A qualidade da recuperação por palavras-chave é inferior à semântica em perguntas com sinónimos; mede-se no piloto antes de ativar embeddings (novo ADR).
+

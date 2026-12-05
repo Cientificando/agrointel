@@ -47,6 +47,7 @@ LOCAL_APPS = [
     "apps.messaging",
     "apps.climate",
     "apps.sync",
+    "apps.advisory",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -181,6 +182,11 @@ WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", default="v21.0")
 SMS_HTTP_URL = env("SMS_HTTP_URL", default="")
 SMS_HTTP_TOKEN = env("SMS_HTTP_TOKEN", default="")
 SMS_SENDER = env("SMS_SENDER", default="AgroIntel")
+
+# Assistente (F1.6, ADR-013). Sem ANTHROPIC_API_KEY usa-se o modo extrativo (Fake).
+ADVISORY_RETRIEVER = env("ADVISORY_RETRIEVER", default="apps.advisory.infrastructure.retrievers.KeywordRetriever")
+ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", default="")
+ANTHROPIC_MODEL = env("ANTHROPIC_MODEL", default="claude-opus-5-5")
 
 # Celery (ADR-012). Sem Redis (Windows, testes) as tarefas correm em modo eager,
 # no próprio processo. Em produção o prod.py desliga o modo eager.

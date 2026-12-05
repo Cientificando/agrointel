@@ -2,7 +2,7 @@
 
 import re
 
-from apps.core.domain.errors import DomainError
+from apps.core.domain.errors import DomainError, RateLimited
 
 from .enums import AccountType
 
@@ -51,7 +51,7 @@ OTP_REQUEST_WINDOW_SECONDS = 15 * 60
 
 def ensure_can_request_otp(recent_requests: int) -> None:
     if recent_requests >= OTP_MAX_REQUESTS:
-        raise DomainError("Pediu demasiados códigos. Aguarde alguns minutos e tente de novo.", "otp_rate_limited")
+        raise RateLimited("Pediu demasiados códigos. Aguarde alguns minutos e tente de novo.", "otp_rate_limited")
 
 
 def ensure_otp_usable(*, expired: bool, attempts: int) -> None:

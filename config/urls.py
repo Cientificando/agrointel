@@ -26,6 +26,7 @@ api_v1: list[URLPattern | URLResolver] = [
     path("climate/", include("apps.climate.interfaces.api.urls")),
     path("sync/", include("apps.sync.interfaces.api.urls")),
     path("exports/", include("apps.sync.interfaces.api.export_urls")),
+    path("advisory/", include("apps.advisory.interfaces.api.urls")),
 ]
 
 urlpatterns = [
