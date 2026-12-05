@@ -39,8 +39,8 @@ Ruff, formatação, mypy, migrações e OpenAPI verdes; pytest: 60 testes, cober
 | F2.3 · Rastreabilidade | Feito | PRD-10.1, 10.2 |  de46f39 |
 | F2.4 · Planos Pro e Business | Feito | PRD-11.1, 11.2 |  601b00e |
 | F2.5 · Preços das transações | Feito | PRD-06.3 |  8cb07fd |
-| F2.6 · Painéis | Feito | PRD-12.1, 12.2 | |
-| F3.1 · Score agrícola | Por fazer | PRD-19.1–19.4 | |
+| F2.6 · Painéis | Feito | PRD-12.1, 12.2 |  68e6c0a |
+| F3.1 · Score agrícola | Feito | PRD-19.1–19.4 | |
 | F3.2 · Pedidos de crédito | Por fazer | PRD-19.5 | |
 | F3.3 · Seguro paramétrico de clima | Por fazer | PRD-20.1 | |
 | F3.4 · Logística | Por fazer | PRD-21.1, 21.2 | |

@@ -177,3 +177,12 @@ Cada requisito tem identificador, prioridade (M = obrigatório no MVP, S = desej
 | PRD-12.1 | Painel institucional com agregados anonimizados por província e cultura, sem grupos com menos de 10 produtores (AG-05 §2); painéis de cooperativa (plano Pro) e comprador (plano Business) | F | Um grupo com 9 produtores não aparece e é contado em `suppressed_groups` |
 | PRD-12.2 | Exportação CSV de cada painel | F | `?export=csv` devolve `text/csv` com cabeçalho |
 
+## PRD-19 · Score agrícola e crédito com parceiros (flags `credit_score`, `credit`)
+
+| ID | Requisito | Prior. | Aceitação |
+| --- | --- | --- | --- |
+| PRD-19.1 | A API de parceiros (chave com hash e escopos) só devolve o score com consentimento ativo de âmbito `credit` para essa instituição, verificado a cada pedido | F | Sem consentimento (ou revogado) → 403 |
+| PRD-19.2 | O score é determinístico e versionado (`score_version`), calculado só com dados de produção e comércio | F | Os mesmos dados e versão dão o mesmo score; nenhum atributo pessoal protegido entra no cálculo |
+| PRD-19.3 | O score (0–1000) vem com as razões principais em português | F | A soma dos pontos das razões explica ≥ 80% da pontuação |
+| PRD-19.4 | Cada acesso de um parceiro fica registado | F | `AccessLog` com instituição, chave, produtor, recurso e resultado; o produtor vê o histórico |
+
